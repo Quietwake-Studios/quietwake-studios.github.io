@@ -155,7 +155,7 @@ final class AppModel {
     /// Counted achievements already reached (see `PlayerProgress.unlockReached`). The banner
     /// shows once, on the next game screen; `pushToGameCenter` reports them.
     func unlockReached() {
-        let unlocked = profile.progress.unlockReached()
+        let unlocked = profile.progress.unlockReached(longestStreak: longestStreak)
         guard !unlocked.isEmpty else { return }
         persistence.saveProfile(profile)
         pendingUnlocks += unlocked

@@ -46,6 +46,13 @@ import Testing
         #expect(merged.unlockReached() == [.habit, .twoWeeks, .consistency])
     }
 
+    /// The calendar's longest run counts too (Home's "Best streak" 14 means Two Weeks).
+    @Test func calendarStreakUnlocksToo() throws {
+        var p = try progress(bestStreak: 5, unlocked: [])
+        #expect(p.unlockReached(longestStreak: 14) == [.habit, .twoWeeks])
+        #expect(p.bestStreak == 14 && p.unlockReached(longestStreak: 3).isEmpty)
+    }
+
     /// A saved progress (as a 1.0 device would have it): this best streak, these unlocked.
     func progress(bestStreak: Int, unlocked: [String]) throws -> PlayerProgress {
         var base = PlayerProgress()

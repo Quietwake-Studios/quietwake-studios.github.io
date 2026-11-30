@@ -153,12 +153,13 @@ struct HiddenSlotsRow: View {
     @Environment(\.quietTheme) private var theme
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(alignment: .top, spacing: 10) {
             HiddenSlots(length: session.board.hidden.count, letters: session.hiddenShown, state: state, size: 24)
                 .accessibilityIdentifier("hiddenWord")
                 #if DEBUG
                 .accessibilityValue(ProcessInfo.processInfo.arguments.contains("-uiTesting") ? Text(verbatim: session.board.hidden) : Text(verbatim: ""))
                 #endif
+            Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 2) {
                 if session.canGuess { GuessButton(session: session, action: onGuess, compact: true) }
                 if !session.isWon {
@@ -192,17 +193,15 @@ struct HiddenWordRow: View {
     @Environment(\.quietTheme) private var theme
 
     var body: some View {
-        // Guess beside the word when it fits; under it in a narrow column.
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: 10) {
-                info
+        // Guess in the top-right corner, level with the title (1.1, 2026-11-30); the slots
+        // run under both.
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 10) {
+                heading
                 Spacer(minLength: 0)
                 guess
             }
-            VStack(alignment: .leading, spacing: 8) {
-                info
-                guess
-            }
+            slots
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 14)
@@ -215,24 +214,25 @@ struct HiddenWordRow: View {
         if session.canGuess, let onGuess { GuessButton(session: session, action: onGuess) }
     }
 
-    private var info: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Hidden word")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(theme.ink)
-                Text(caption)
-                    .font(.caption)
-                    .foregroundStyle(theme.muted)
-            }
-            HiddenSlots(length: session.board.hidden.count, letters: session.hiddenShown, state: state, size: size)
+    private var heading: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Hidden word")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(theme.ink)
+            Text(caption)
+                .font(.caption)
+                .foregroundStyle(theme.muted)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("hiddenWord")
-        #if DEBUG
-        // UI tests read the answer here.
-        .accessibilityValue(ProcessInfo.processInfo.arguments.contains("-uiTesting") ? Text(verbatim: session.board.hidden) : Text(verbatim: ""))
-        #endif
+    }
+
+    private var slots: some View {
+        HiddenSlots(length: session.board.hidden.count, letters: session.hiddenShown, state: state, size: size)
+            .accessibilityIdentifier("hiddenWord")
+            #if DEBUG
+            // UI tests read the answer here.
+            .accessibilityValue(ProcessInfo.processInfo.arguments.contains("-uiTesting") ? Text(verbatim: session.board.hidden) : Text(verbatim: ""))
+            #endif
     }
 
     private var state: HiddenSlots.State {

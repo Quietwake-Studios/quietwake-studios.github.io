@@ -216,10 +216,15 @@ private struct RewardsList: View {
                                                                       @ViewBuilder preview: @escaping (R) -> Preview) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title).font(.footnote.weight(.semibold)).textCase(.uppercase).foregroundStyle(theme.muted).padding(.leading, 4)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 8) {
+            // The app's usual gap both ways, and cards of a row as tall as the tallest (1.1).
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 10, alignment: .top)], spacing: 10) {
+                // What's applied: a stored choice that isn't unlocked (e.g. restored on another
+                // device) falls back to the default, like `AppearanceRoot`; a locked reward is
+                // never shown as selected.
+                let applied = app.isUnlocked(selection.wrappedValue) ? selection.wrappedValue : items.first { $0.achievement == nil }
                 ForEach(items, id: \.self) { item in
                     let unlocked = app.isUnlocked(item)
-                    let selected = selection.wrappedValue == item
+                    let selected = unlocked && applied == item
                     Button { if unlocked { selection.wrappedValue = item } } label: {
                         VStack(alignment: .leading, spacing: 6) {
                             preview(item)
@@ -238,6 +243,7 @@ private struct RewardsList: View {
                             }
                         }
                         .padding(10)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                         .background { SurfaceShape(shape: RoundedRectangle(cornerRadius: 18, style: .continuous)) }
                         .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(selected ? theme.primary : .clear, lineWidth: 2.5) }
                     }

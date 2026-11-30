@@ -66,6 +66,17 @@ struct HomeView: View {
             // System toolbar items with icon and title (1.1): iPhone Duo moves them beside the
             // camera; elsewhere they show as icons.
             .toolbar {
+                // Game Center as a system item (1.1, 2026-11-30) instead of the floating access
+                // point, which didn't line up with the bar; on iPhone Duo it joins the others
+                // beside the camera. Only when signed in.
+                if showsGameCenter {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { app.gameCenter.showDashboard() } label: {
+                            Label("Game Center", systemImage: "gamecontroller")
+                        }
+                        .accessibilityIdentifier("gameCenter")
+                    }
+                }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     menuButton("trophy", "Leaderboards", .leaderboards)
                     menuButton("square.grid.2x2", "Collection", .collection)
@@ -226,9 +237,17 @@ struct HomeView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Signed in to Game Center (and in `-demo`, for the store captures).
+    private var showsGameCenter: Bool {
+        #if DEBUG
+        if DemoData.isActive { return true }
+        #endif
+        return app.gameCenter.isAuthenticated
+    }
+
+    /// The floating access point stays off: Home has a Game Center toolbar item instead.
     private func updateAccessPoint() {
-        GKAccessPoint.shared.location = .topLeading
-        GKAccessPoint.shared.isActive = app.gameCenter.isAuthenticated && path.isEmpty
+        GKAccessPoint.shared.isActive = false
     }
 
     #if DEBUG

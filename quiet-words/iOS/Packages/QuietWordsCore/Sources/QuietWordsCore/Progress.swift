@@ -125,8 +125,12 @@ public struct PlayerProgress: Codable, Hashable, Sendable {
     /// players past it (Two Weeks, 1.1, from the best streak, not just the current one), or a
     /// longer streak merged from another device. The app calls it at launch and after a merge;
     /// returns the newly unlocked ones (banner and Game Center report).
-    public mutating func unlockReached() -> [Achievement] {
-        unlock(Achievement.allCases.filter { $0.target > 1 && count(for: $0) >= $0.target })
+    /// `longestStreak`: the calendar's longest run (what Home shows as "Best streak"). It can
+    /// be longer than `bestStreak` when days came from another device or a merge without a
+    /// completion here, so it counts too.
+    public mutating func unlockReached(longestStreak: Int = 0) -> [Achievement] {
+        bestStreak = max(bestStreak, longestStreak)
+        return unlock(Achievement.allCases.filter { $0.target > 1 && count(for: $0) >= $0.target })
     }
 
     /// Combines progress from two devices: every counter keeps its highest value and
