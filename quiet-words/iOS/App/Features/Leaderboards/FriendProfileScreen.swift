@@ -10,7 +10,7 @@ struct FriendProfileScreen: View {
 
     /// The boards of the language the player is on.
     static func boards(_ language: WordLanguage) -> FriendBoards {
-        FriendBoards(daily: Leaderboard.daily(language).rawValue, best: Leaderboard.bestHard(language).rawValue,
+        FriendBoards(daily: Leaderboard.daily(language).rawValue, best: Leaderboard.best(language).rawValue,
                      streak: Leaderboard.longestStreak.rawValue)
     }
 

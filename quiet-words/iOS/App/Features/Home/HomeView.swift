@@ -24,63 +24,61 @@ struct HomeView: View {
     @Environment(\.quietTheme) private var theme
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var path: [Route] = []
+    /// Today's daily left halfway in this language: "Continue" or "Start over" (1.1).
+    @State private var asksContinue = false
 
     var body: some View {
-        @Bindable var app = app
         NavigationStack(path: $path) {
-            ScrollView {
-                VStack(spacing: 0) {
-                    menu
-                    VStack(spacing: 14) {
-                        Image(.homeIcon)
-                            .resizable()
-                            .frame(width: 84, height: 84)
-                            .clipShape(RoundedRectangle(cornerRadius: 84 * 0.225, style: .continuous))
-                            .accessibilityHidden(true)
-                        Text(verbatim: "Quiet Words")
-                            .font(.system(.largeTitle, design: .rounded, weight: .heavy))
-                            .foregroundStyle(theme.ink)
-                            .accessibilityAddTraits(.isHeader)
-                        Text("Your 5-minute break.")
-                            .font(.body)
-                            .foregroundStyle(theme.muted)
-                    }
-                    .padding(.top, 32)
-                    VStack(spacing: 12) {
-                        DailyCard(language: $app.wordLanguage) {
-                            if app.needsTutorial { path.append(.tutorial) } else { path.append(.daily) }
-                        }
-                        .accessibilityIdentifier("daily")
-                        if let saved = app.freeInProgress {
-                            Button {
-                                app.continueFree()
-                                path.append(.game)
-                            } label: {
-                                Text("Continue · \(app.library.theme(saved.themeID)?.localizedName ?? "") · \(Text(saved.level.title))")
-                                    .lineLimit(1)
+            GeometryReader { proxy in
+                // Wide and short (iPhone Duo open, iPad landscape): two columns. Short: a
+                // smaller hero so the stats stay on screen. From the space, never the device.
+                let twoColumns = sizeClass == .regular && proxy.size.width > proxy.size.height
+                let short = proxy.size.height < 700
+                ScrollView {
+                    Group {
+                        if twoColumns {
+                            HStack(alignment: .center, spacing: 48) {
+                                VStack(spacing: 0) {
+                                    hero(compact: short)
+                                    stats.padding(.top, short ? 20 : 32)
+                                }
+                                .frame(maxWidth: 360)
+                                actions
+                                    .frame(maxWidth: Layout.buttons(sizeClass))
                             }
-                            .buttonStyle(CapsuleButtonStyle(isProminent: false))
-                            .accessibilityIdentifier("continue")
+                            .frame(minHeight: proxy.size.height - 32)
+                        } else {
+                            VStack(spacing: 0) {
+                                hero(compact: short)
+                                actions.padding(.top, short ? 16 : 28)
+                                stats.padding(.top, short ? 16 : 28)
+                            }
+                            .frame(maxWidth: Layout.buttons(sizeClass))
                         }
-                        Button {
-                            path.append(app.needsTutorial ? .tutorial : .newGame)
-                        } label: {
-                            Text("New Game")
-                        }
-                        .buttonStyle(CapsuleButtonStyle())
-                        .accessibilityIdentifier("newGame")
                     }
-                    .padding(.top, 28)
-                    stats
-                        .padding(.top, 28)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 16)
+                    .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: Layout.buttons(sizeClass))
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
-                .frame(maxWidth: .infinity)
+                .scrollBounceBehavior(.basedOnSize)
             }
             .background(theme.background)
-            .toolbar(.hidden, for: .navigationBar)
+            // System toolbar items with icon and title (1.1): iPhone Duo moves them beside the
+            // camera; elsewhere they show as icons.
+            .toolbar {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    menuButton("trophy", "Leaderboards", .leaderboards)
+                    menuButton("square.grid.2x2", "Collection", .collection)
+                    menuButton("gearshape", "Settings", .settings)
+                }
+            }
+            .alert("Continue this challenge?", isPresented: $asksContinue) {
+                Button("Continue") { openToday(startOver: false) }
+                Button("Start over") { openToday(startOver: true) }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("You left \(DayKeyFormat.string(app.todayKey)) halfway.")
+            }
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .game:
@@ -119,7 +117,7 @@ struct HomeView: View {
                 }
             }
             .onChange(of: app.gameCenter.isAuthenticated, initial: true) { updateAccessPoint() }
-            .dailyReminderOffer(app.reminders, isPresented: $app.offersReminders)
+            .dailyReminderOffer(app.reminders, isPresented: Bindable(app).offersReminders)
             .onChange(of: path) {
                 updateAccessPoint()
                 // Back on Home or the Daily Challenge: a review prompt that waited (the third
@@ -133,30 +131,76 @@ struct HomeView: View {
         #endif
     }
 
-    /// Leaderboards · Collection · Settings, in a capsule at the top right.
-    private var menu: some View {
-        HStack {
-            Spacer()
-            HStack(spacing: 0) {
-                menuButton("trophy", "Leaderboards", .leaderboards)
-                menuButton("square.grid.2x2", "Collection", .collection)
-                menuButton("gearshape", "Settings", .settings)
-            }
-            .padding(.horizontal, 6)
-            .background { SurfaceShape(shape: Capsule()) }
+    /// Icon, name and tagline; smaller when the height is short.
+    private func hero(compact: Bool) -> some View {
+        let icon: CGFloat = compact ? 56 : 84
+        return VStack(spacing: compact ? 8 : 14) {
+            Image(.homeIcon)
+                .resizable()
+                .frame(width: icon, height: icon)
+                .clipShape(RoundedRectangle(cornerRadius: icon * 0.225, style: .continuous))
+                .accessibilityHidden(true)
+            Text(verbatim: "Quiet Words")
+                .font(.system(compact ? .title : .largeTitle, design: .rounded, weight: .heavy))
+                .foregroundStyle(theme.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text("Your 5-minute break.")
+                .font(compact ? .subheadline : .body)
+                .foregroundStyle(theme.muted)
         }
-        .padding(.top, 8)
+        .padding(.top, compact ? 4 : 20)
+    }
+
+    /// Today's card, Continue (a free game in progress) and New Game.
+    private var actions: some View {
+        @Bindable var app = app
+        return VStack(spacing: 12) {
+            DailyCard(language: $app.wordLanguage, onPlay: playToday, onCalendar: { path.append(.daily) })
+            if let saved = app.freeInProgress {
+                Button {
+                    app.continueFree()
+                    path.append(.game)
+                } label: {
+                    Text("Continue · \(app.library.theme(saved.themeID)?.localizedName ?? "") · \(Text(saved.level.title))")
+                        .lineLimit(1)
+                }
+                .buttonStyle(CapsuleButtonStyle(isProminent: false))
+                .accessibilityIdentifier("continue")
+            }
+            Button {
+                path.append(app.needsTutorial ? .tutorial : .newGame)
+            } label: {
+                Text("New Game")
+            }
+            .buttonStyle(CapsuleButtonStyle())
+            .accessibilityIdentifier("newGame")
+        }
+    }
+
+    /// "Play" on Home goes straight into today's daily in the chosen language (1.1); a day
+    /// left halfway asks first, like the calendar. Finishing it returns to the calendar.
+    private func playToday() {
+        if app.needsTutorial { return path.append(.tutorial) }
+        if app.isInProgress(app.todayKey, app.wordLanguage) {
+            asksContinue = true
+        } else {
+            openToday(startOver: false)
+        }
+    }
+
+    private func openToday(startOver: Bool) {
+        let today = app.todayKey, language = app.wordLanguage
+        if startOver { app.startOver(today, language: language) }
+        Task {
+            await app.playDaily(today, language: language)
+            if path.last != .game { path.append(.game) }
+        }
     }
 
     private func menuButton(_ image: String, _ label: LocalizedStringKey, _ route: Route) -> some View {
         Button { path.append(route) } label: {
-            Image(systemName: image)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(theme.ink)
-                .frame(width: 44, height: 44)
+            Label(label, systemImage: image)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(label))
         .accessibilityIdentifier("\(route)")
     }
 
@@ -234,10 +278,12 @@ struct HomeView: View {
 }
 
 /// Today's challenge on Home: theme, level, the EN · ES pill (a check on a language done
-/// today) and Play.
+/// today) and Play, which opens the game itself; once today's is done in this language,
+/// "See calendar" (1.1).
 private struct DailyCard: View {
     @Binding var language: WordLanguage
-    let onOpen: () -> Void
+    let onPlay: () -> Void
+    let onCalendar: () -> Void
 
     @Environment(AppModel.self) private var app
     @Environment(\.quietTheme) private var theme
@@ -271,14 +317,22 @@ private struct DailyCard: View {
                     LanguagePill(language: $language, done: done, onPrimary: true)
                 }
             }
-            Button(action: onOpen) {
-                Text(done.contains(language) ? "Play again" : app.isInProgress(today, language) ? "Continue" : "Play")
-                    .font(.headline)
-                    .foregroundStyle(theme.primary)
-                    .frame(maxWidth: .infinity, minHeight: 46)
-                    .background(theme.onPrimary, in: Capsule())
+            Button(action: done.contains(language) ? onCalendar : onPlay) {
+                Group {
+                    if app.isPreparing {
+                        ProgressView().tint(theme.primary)
+                    } else {
+                        Text(done.contains(language) ? "See calendar" : app.isInProgress(today, language) ? "Continue" : "Play")
+                    }
+                }
+                .font(.headline)
+                .foregroundStyle(theme.primary)
+                .frame(maxWidth: .infinity, minHeight: 46)
+                .background(theme.onPrimary, in: Capsule())
             }
             .buttonStyle(.plain)
+            .disabled(app.isPreparing)
+            .accessibilityIdentifier("homePlay")
         }
         .foregroundStyle(theme.onPrimary)
         .padding(18)

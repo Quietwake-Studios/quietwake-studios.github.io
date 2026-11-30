@@ -1,1 +1,7 @@
-Clasificaciones y logros de Game Center ya disponibles. Ajuste de idioma de las palabras más claro.
+- El mejor puntaje ahora cuenta todos los niveles del modo libre.
+- Jugar en Inicio lleva directo al reto de hoy; cuando ya lo hiciste, Ver calendario.
+- Tu álbum se llena más rápido: el modo libre prefiere las palabras que aún no encontraste.
+- Nuevo nivel Muy difícil: tableros de 14×14, en el modo libre.
+- La palabra oculta muestra una letra cada 3 palabras, y adivinarla antes da más puntos.
+- El nuevo logro Dos semanas desbloquea el marcador Arcoíris.
+- Mejores diseños para pantallas más anchas y el iPhone Duo.

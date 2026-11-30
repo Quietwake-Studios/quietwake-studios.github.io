@@ -113,7 +113,7 @@ struct TutorialView: View {
         switch step {
         case 1: "Drag from the first letter to the last."
         case 2: "Or tap its first letter, then its last. Words can run down and diagonally too."
-        default: "The letters no word uses spell a word of the theme. Guess it early for +100, or it shows up at the end."
+        default: "The letters no word uses spell a word of the theme. Every 3 words one of them shows. Guess it early for up to +200, or it shows up at the end."
         }
     }
 

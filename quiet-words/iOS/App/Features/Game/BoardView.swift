@@ -1,3 +1,4 @@
+import QuietCore
 import QuietUI
 import QuietWordsCore
 import SwiftUI
@@ -73,9 +74,10 @@ struct BoardView: View {
     private var markers: some View {
         Canvas { context, _ in
             let found = model.session.found
-            for index in found {
+            // `order`: the word's place in the finding order (the Rainbow marker's colour).
+            for (order, index) in found.enumerated() {
                 let style: Marker.Ink = index == model.flashing ? .flash : .found
-                draw(board.placements[index].cells(side: board.side), ink: style, in: &context)
+                draw(board.placements[index].cells(side: board.side), ink: style, order: order, in: &context)
             }
             if let flashing = model.flashing, !found.contains(flashing) {
                 draw(board.placements[flashing].cells(side: board.side), ink: .flash, in: &context)
@@ -108,7 +110,7 @@ struct BoardView: View {
         .accessibilityHidden(true)
     }
 
-    private func draw(_ cells: [Int], ink: Marker.Ink, in context: inout GraphicsContext) {
+    private func draw(_ cells: [Int], ink: Marker.Ink, order: Int = 0, in context: inout GraphicsContext) {
         guard let first = cells.first, let last = cells.last else { return }
         let a = geometry.center(first), b = geometry.center(last)
         let height = geometry.cell * 0.8
@@ -126,13 +128,21 @@ struct BoardView: View {
         case .flash:
             local.fill(shape, with: .color(theme.accent.opacity(0.26)))
         case .found:
-            appearance.marker.draw(shape, rect: rect, theme: theme, dark: dark, in: &local)
+            appearance.marker.draw(shape, rect: rect, theme: theme, dark: dark, order: order, in: &local)
         }
+    }
+
+    /// Letter size as a share of the cell. A 14×14 board (Very Hard, 1.1) has smaller cells,
+    /// so its letters fill more of them (less gap between letters): about the same letter
+    /// size as Hard's 12×12 on the same width.
+    static func letterRatio(side: Int, larger: Bool) -> CGFloat {
+        let base: CGFloat = larger ? 0.6 : 0.5
+        return side > 12 ? base * 7 / 6 : base
     }
 
     private var letters: some View {
         let cell = geometry.cell
-        let fontSize = cell * (appearance.largerLetters ? 0.6 : 0.5)
+        let fontSize = cell * Self.letterRatio(side: board.side, larger: appearance.largerLetters)
         let hidden = Set(board.hiddenCells.prefix(model.revealed))
         return ZStack { ForEach(0..<board.letters.count, id: \.self) { index in
             Text(verbatim: board.letters[index])
@@ -198,10 +208,35 @@ struct BoardView: View {
 /// The marker a found word stays in (a cosmetic reward).
 enum Marker: String, CaseIterable, Codable {
     case highlighter, pencil, ink, underline
+    /// A filled capsule like the Highlighter, each found word in the next colour of the
+    /// rainbow (1.1, "Two Weeks").
+    case rainbow
 
     enum Ink { case found, flash, stroke }
 
-    func draw(_ shape: Path, rect: CGRect, theme: Theme, dark: Bool, in context: inout GraphicsContext) {
+    /// Red, orange, yellow, green, blue, indigo, violet as (light, dark) hex, filled at
+    /// `rainbowFillOpacity` over the board: the letters (`ink`) keep at least 4.5:1 on every
+    /// fill, in every palette and mode (`RainbowTests`). Word n (in the order found) takes
+    /// colour n mod 7, so a new board starts at red.
+    static let rainbowHex: [(light: String, dark: String)] = [
+        ("#C62828", "#FF6B6B"), ("#B45309", "#FFA040"), ("#8A6D00", "#FFD54F"), ("#2E7D32", "#66BB6A"),
+        ("#1565C0", "#64B5F6"), ("#4338CA", "#9FA8FF"), ("#8E24AA", "#CE93D8"),
+    ]
+
+    static func rainbowFillOpacity(dark: Bool) -> Double { dark ? 0.32 : 0.24 }
+
+    static func rainbowColor(order: Int, dark: Bool) -> Color {
+        let (r, g, b) = Contrast.components(rainbowHex(order: order, dark: dark))
+        return Color(red: r, green: g, blue: b)
+    }
+
+    static func rainbowHex(order: Int, dark: Bool) -> String {
+        let pair = rainbowHex[((order % rainbowHex.count) + rainbowHex.count) % rainbowHex.count]
+        return dark ? pair.dark : pair.light
+    }
+
+    /// `order`: the word's place among the found ones (only the Rainbow uses it).
+    func draw(_ shape: Path, rect: CGRect, theme: Theme, dark: Bool, order: Int = 0, in context: inout GraphicsContext) {
         switch self {
         case .highlighter:
             context.fill(shape, with: .color(theme.primary.opacity(dark ? 0.24 : 0.18)))
@@ -215,6 +250,17 @@ enum Marker: String, CaseIterable, Codable {
             line.move(to: CGPoint(x: rect.minX + rect.height * 0.3, y: rect.maxY - 1.5))
             line.addLine(to: CGPoint(x: rect.maxX - rect.height * 0.3, y: rect.maxY - 1.5))
             context.stroke(line, with: .color(theme.primary), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+        case .rainbow:
+            let alpha = Self.rainbowFillOpacity(dark: dark)
+            if order < 0 {
+                // Collection's preview: the seven colours across one capsule.
+                let colours = (0..<Self.rainbowHex.count).map { Self.rainbowColor(order: $0, dark: dark).opacity(alpha) }
+                context.fill(shape, with: .linearGradient(Gradient(colors: colours),
+                                                         startPoint: CGPoint(x: rect.minX, y: rect.midY),
+                                                         endPoint: CGPoint(x: rect.maxX, y: rect.midY)))
+            } else {
+                context.fill(shape, with: .color(Self.rainbowColor(order: order, dark: dark).opacity(alpha)))
+            }
         }
     }
 }

@@ -1,6 +1,10 @@
+import QuietCore
+
 /// Points per action. Values from the brief; kept here so they're easy to tune.
 public struct Scoring: Hashable, Codable, Sendable {
     public var perLetter = 10
+    /// Before 1.1 a guess was worth a flat 100. Kept so saved games decode; the bonus is now
+    /// `hiddenGuessPoints(left:total:)`.
     public var hiddenGuessed = 100
     public var hiddenRevealed = 30
     public var hint = 30
@@ -19,11 +23,23 @@ public struct Scoring: Hashable, Codable, Sendable {
 
     public func points(for word: Word) -> Int { perLetter * word.count }
 
+    /// On top of the reveal's 30, a guess earns up to 170 more, shrinking with each word found
+    /// (2026-11-29): round(30 + 170 × left / total), ~200 at the start, 30 near the end.
+    public static let hiddenGuessExtra = 170
+
+    public func hiddenGuessPoints(left: Int, total: Int) -> Int {
+        guard total > 0 else { return hiddenRevealed }
+        let left = min(max(left, 0), total)
+        // Rounded half up, in integers (the Android port does the same).
+        return hiddenRevealed + (2 * Self.hiddenGuessExtra * left + total) / (2 * total)
+    }
+
     public func targetSeconds(_ level: Level) -> Int {
         switch level {
         case .gentle: 180
         case .medium: 300
         case .hard: 480
+        case .veryHard: 720
         }
     }
 
@@ -77,6 +93,8 @@ public struct GameSession: Codable, Hashable, Sendable {
     public private(set) var hintsUsed = 0
     public private(set) var guessesLeft = GameSession.guessTries
     public private(set) var hiddenState = HiddenState.unknown
+    /// What the guess earned (1.1: it depends on the words left). Nil in games saved before.
+    public private(set) var hiddenGuessedPoints: Int?
     public private(set) var elapsedSeconds = 0
     /// Set when the game ends.
     public private(set) var timeBonus: Int?
@@ -99,7 +117,7 @@ public struct GameSession: Codable, Hashable, Sendable {
     public var hiddenPoints: Int {
         switch hiddenState {
         case .unknown: 0
-        case .guessed: scoring.hiddenGuessed
+        case .guessed: hiddenGuessedPoints ?? scoring.hiddenGuessed
         case .revealed: scoring.hiddenRevealed
         }
     }
@@ -119,8 +137,37 @@ public struct GameSession: Codable, Hashable, Sendable {
         hinted.filter { !isFound($0) }.compactMap { board.placements[$0].cells(side: board.side).first }
     }
 
-    /// The hidden word's letters shown so far (all of them once guessed or revealed).
-    public var hiddenShown: String { hiddenState == .unknown ? "" : board.hidden }
+    /// What a right guess earns now: less with every word found.
+    public var guessPoints: Int {
+        scoring.hiddenGuessPoints(left: board.placements.count - found.count, total: board.placements.count)
+    }
+
+    // MARK: Progressive reveal (2026-11-29)
+
+    /// Every 3 words found, one more letter of the hidden word shows in its slot.
+    public static let wordsPerHiddenLetter = 3
+
+    /// The order the letters show in: fixed by the board (its letters + "#hidden"), so a
+    /// daily shows them in the same order for everyone.
+    public var hiddenRevealOrder: [Int] {
+        var rng = SeededRandom(seed: FNV1a.hash(board.letters.joined() + "#hidden"))
+        return Generator.shuffled(Array(0..<board.hidden.count), &rng)
+    }
+
+    /// Positions of the hidden word shown so far: every one once guessed or revealed; before,
+    /// one per 3 words found, never more than length − 2.
+    public var hiddenShownPositions: Set<Int> {
+        let length = board.hidden.count
+        guard hiddenState == .unknown else { return Set(0..<length) }
+        let count = min(found.count / Self.wordsPerHiddenLetter, max(0, length - 2))
+        return Set(hiddenRevealOrder.prefix(count))
+    }
+
+    /// The hidden word with the letters not shown yet as spaces.
+    public var hiddenShown: String {
+        let shown = hiddenShownPositions
+        return String(board.hidden.enumerated().map { shown.contains($0.offset) ? $0.element : " " })
+    }
 
     public mutating func tick() {
         guard !isWon else { return }
@@ -158,8 +205,10 @@ public struct GameSession: Codable, Hashable, Sendable {
     public mutating func guess(_ text: String) -> Event? {
         guard !isWon, hiddenState == .unknown, guessesLeft > 0 else { return nil }
         if WordText.normalize(text, language: language) == board.hidden {
+            let points = guessPoints
+            hiddenGuessedPoints = points
             hiddenState = .guessed
-            return .guessRight(points: scoring.hiddenGuessed)
+            return .guessRight(points: points)
         }
         guessesLeft -= 1
         return .guessWrong(triesLeft: guessesLeft)

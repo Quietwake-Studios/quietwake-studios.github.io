@@ -18,9 +18,10 @@ public struct Direction: Hashable, Codable, Sendable {
     public var reversed: Direction { Direction(dr: -dr, dc: -dc) }
 }
 
-/// Board size, directions, word groups and hidden word length of each level.
+/// Board size, directions, word groups and hidden word length of each level. Very Hard
+/// (2026-11-29) is free play only: the daily never uses it.
 public enum Level: String, Codable, CaseIterable, Sendable, Comparable {
-    case gentle, medium, hard
+    case gentle, medium, hard, veryHard
 
     public static func < (lhs: Self, rhs: Self) -> Bool { lhs.order < rhs.order }
     private var order: Int { Self.allCases.firstIndex(of: self)! }
@@ -30,6 +31,7 @@ public enum Level: String, Codable, CaseIterable, Sendable, Comparable {
         case .gentle: 9
         case .medium: 11
         case .hard: 12
+        case .veryHard: 14
         }
     }
 
@@ -37,7 +39,7 @@ public enum Level: String, Codable, CaseIterable, Sendable, Comparable {
         switch self {
         case .gentle: [.east, .south, .southEast]
         case .medium: [.east, .south, .southEast, .northEast]
-        case .hard: Direction.all
+        case .hard, .veryHard: Direction.all
         }
     }
 
@@ -45,7 +47,7 @@ public enum Level: String, Codable, CaseIterable, Sendable, Comparable {
         switch self {
         case .gentle: [.common]
         case .medium: [.common, .crafted, .regional]
-        case .hard: [.common, .crafted, .rare, .regional]
+        case .hard, .veryHard: [.common, .crafted, .rare, .regional]
         }
     }
 
@@ -55,6 +57,7 @@ public enum Level: String, Codable, CaseIterable, Sendable, Comparable {
         case .gentle: 4...6
         case .medium: 5...7
         case .hard: 6...9
+        case .veryHard: 7...10
         }
     }
 
@@ -64,6 +67,7 @@ public enum Level: String, Codable, CaseIterable, Sendable, Comparable {
         case .gentle: 14
         case .medium: 17
         case .hard: 19
+        case .veryHard: 25
         }
     }
 }

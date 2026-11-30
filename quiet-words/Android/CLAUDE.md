@@ -13,6 +13,18 @@ Proyecto Gradle de Quiet Words para Android. Cada app tiene su carpeta `Android/
 - **Dependencias permitidas:** stdlib de Kotlin, kotlinx (serialización, coroutines), AndroidX/Jetpack, Play Games (`com.google.android.gms:play-services-games-v2` 22.1.0, desde la Fase 5) y la In-App Review de Google Play (`com.google.android.play:review-ktx`, 2026-11-13, para la regla de reseñas de la familia). Nada más: sin Firebase, analytics, anuncios ni SDKs de terceros. Data safety: declarar solo lo que recoja Play Games.
 - minSdk 26, targetSdk/compileSdk 36. JDK 17 (JBR en `~/Library/Java/JavaVirtualMachines/jbr-17.0.12`). Gradle wrapper 8.14.3 (ya está en el caché).
 
+## Pendiente para el espejo de iOS 1.1 (2026-11-29)
+
+iOS 1.1 cambió esto y Android todavía no lo tiene (ver `../CLAUDE.md` y `../BACKLOG.md`):
+1. Clasificaciones "Mejor puntaje" por idioma en cualquier nivel libre (`best_en`/`best_es`), sin "Mejor · Difícil"; pestañas Hoy · Mejor · Racha.
+2. "Jugar" en la tarjeta de Inicio entra directo al reto de hoy (misma pregunta Continuar / Empezar de nuevo); con el de hoy hecho, "Ver calendario".
+3. Modo libre: palabras del álbum con peso 1 contra 4 (`Generator.weightedPool`, clave + `"#album"`); el reto no cambia.
+4. Nivel Muy difícil (14×14, 8 direcciones, oculta 7–10, ≥ 3 crafted/rare, objetivo 12 min), solo libre; letras a 0,583 de la celda para que midan como en Difícil.
+5. Palabra oculta: bono round(30 + 170 × faltan / total) y una letra cada 3 palabras (orden `SeededRandom` sobre las letras del tablero + `"#hidden"`, máximo largo − 2).
+6. Logro `qw_daily_14` "Dos semanas" (racha de 14) con el marcador Arcoíris (cápsula rellena como el Resaltador, los 7 colores en orden de hallazgo, tonos de `Marker.rainbowHex` por modo, relleno 24 % claro / 32 % oscuro).
+- Diseño: componentes del sistema (barra superior con título y volver, acciones en la barra), Inicio y Reto diario a dos columnas cuando el ancho es amplio y la altura corta, panel de la partida sin cortar Pista ni Adivinar.
+- Los fixtures de `FixtureWriter` incluyen ya tableros libres de Muy difícil cuando se regeneren.
+
 ## Estructura
 
 ```

@@ -7,6 +7,8 @@ import SwiftUI
 struct WordListView: View {
     let session: GameSession
     var columns = 3
+    /// `.footnote` when the board would otherwise squeeze the list off a short screen (1.1).
+    var font: Font = .subheadline
 
     @Environment(\.quietTheme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -23,7 +25,7 @@ struct WordListView: View {
             ForEach(Array(session.board.placements.enumerated()), id: \.offset) { index, placement in
                 let found = session.isFound(index)
                 Text(verbatim: placement.word.text)
-                    .font(.subheadline)
+                    .font(font)
                     .foregroundStyle(found ? theme.muted : theme.ink)
                     // Not by color alone: found words are struck through.
                     .strikethrough(found, color: theme.muted)
@@ -35,7 +37,8 @@ struct WordListView: View {
 }
 
 /// One box per letter of the hidden word: empty, typed, wrong, guessed (accent) or
-/// revealed at the end (primary).
+/// revealed at the end (primary). A space in `letters` is a slot not shown yet (the
+/// progressive reveal shows one letter every 3 words, 2026-11-29).
 struct HiddenSlots: View {
     enum State { case hidden, typing, wrong, guessed, revealed }
 
@@ -43,6 +46,10 @@ struct HiddenSlots: View {
     var letters = ""
     var state: State = .hidden
     var size: CGFloat = 26
+    /// Guess sheet (1.1): slots already shown in the game, fixed (tinted, never typed over).
+    var locked: Set<Int> = []
+    /// Guess sheet: the slot the next typed letter goes to.
+    var cursor: Int?
 
     @Environment(\.quietTheme) private var theme
 
@@ -50,15 +57,18 @@ struct HiddenSlots: View {
         let chars = Array(letters)
         HStack(spacing: size * 0.2) {
             ForEach(0..<length, id: \.self) { i in
-                let letter = i < chars.count ? String(chars[i]) : ""
+                let letter = i < chars.count && chars[i] != " " ? String(chars[i]) : ""
+                let isLocked = locked.contains(i)
                 Text(verbatim: letter)
                     .font(.system(size: size * 0.6, weight: .heavy, design: .rounded))
-                    .foregroundStyle(foreground)
+                    .foregroundStyle(isLocked ? theme.primary : foreground)
                     .frame(width: size, height: size * 1.18)
-                    .background(background(filled: !letter.isEmpty), in: RoundedRectangle(cornerRadius: size * 0.27, style: .continuous))
+                    .background(isLocked ? theme.primary.opacity(0.14) : background(filled: !letter.isEmpty),
+                                in: RoundedRectangle(cornerRadius: size * 0.27, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: size * 0.27, style: .continuous)
-                            .strokeBorder(border(filled: !letter.isEmpty, cursor: state == .typing && i == chars.count), lineWidth: 2)
+                            .strokeBorder(isLocked ? .clear : border(filled: !letter.isEmpty, cursor: state == .typing && i == (cursor ?? chars.count)),
+                                          lineWidth: 2)
                     }
             }
         }
@@ -95,57 +105,134 @@ struct HiddenSlots: View {
     private var accessibility: Text {
         switch state {
         case .guessed, .revealed: Text("Hidden word: \(letters)")
+        case .hidden where letters.contains(where: { $0 != " " }), .typing where letters.contains(where: { $0 != " " }):
+            Text("Hidden word, \(length) letters: \(letters.map { $0 == " " ? "_" : String($0) }.joined(separator: " "))")
         default: Text("Hidden word, \(length) letters")
         }
     }
 }
 
-/// The hidden word under the board: its slots, and its letters once guessed or revealed.
-struct HiddenWordRow: View {
+/// "Guess +137": opens the guess sheet. Lives with the hidden word (1.1, 2026-11-30), not
+/// in the toolbar; only while a guess can still be made.
+struct GuessButton: View {
     let session: GameSession
-    var size: CGFloat = 26
+    let action: () -> Void
+    /// Short screens: just the eye and the bonus.
+    var compact = false
 
     @Environment(\.quietTheme) private var theme
 
     var body: some View {
-        // Side by side when it fits; the slots under the label for long words in a narrow column.
+        Button(action: action) {
+            if compact {
+                Label { Text(verbatim: "+\(session.guessPoints)") } icon: { Image(systemName: "eye") }
+                    .labelStyle(.titleAndIcon)
+            } else {
+                Label { Text("Guess +\(session.guessPoints)") } icon: { Image(systemName: "eye") }
+                    .labelStyle(.titleAndIcon)
+            }
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .controlSize(.small)
+        .tint(theme.primary)
+        .font(.footnote.weight(.semibold).monospacedDigit())
+        .lineLimit(1)
+        .fixedSize()
+        .accessibilityLabel(Text("Guess the hidden word, \(session.guessPoints) points"))
+        .accessibilityIdentifier("guess")
+    }
+}
+
+/// Short screens (1.1): the hidden word's slots in a slim row, with a compact Guess and the
+/// hint's cost beside them; no card.
+struct HiddenSlotsRow: View {
+    let session: GameSession
+    let onGuess: () -> Void
+
+    @Environment(\.quietTheme) private var theme
+
+    var body: some View {
+        HStack(spacing: 10) {
+            HiddenSlots(length: session.board.hidden.count, letters: session.hiddenShown, state: state, size: 24)
+                .accessibilityIdentifier("hiddenWord")
+                #if DEBUG
+                .accessibilityValue(ProcessInfo.processInfo.arguments.contains("-uiTesting") ? Text(verbatim: session.board.hidden) : Text(verbatim: ""))
+                #endif
+            VStack(alignment: .trailing, spacing: 2) {
+                if session.canGuess { GuessButton(session: session, action: onGuess, compact: true) }
+                if !session.isWon {
+                    Text("Hint −\(session.scoring.hint)")
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(theme.muted)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var state: HiddenSlots.State {
+        switch session.hiddenState {
+        case .unknown: .hidden
+        case .guessed: .guessed
+        case .revealed: .revealed
+        }
+    }
+}
+
+/// The hidden word under the board: its slots (letters as they show), Guess with the current
+/// bonus, and the hint's cost.
+struct HiddenWordRow: View {
+    let session: GameSession
+    var size: CGFloat = 26
+    /// Nil (the tutorial): no Guess button.
+    var onGuess: (() -> Void)? = nil
+
+    @Environment(\.quietTheme) private var theme
+
+    var body: some View {
+        // Guess beside the word when it fits; under it in a narrow column.
         ViewThatFits(in: .horizontal) {
-            HStack {
-                label
-                Spacer(minLength: 8)
-                slots
+            HStack(alignment: .center, spacing: 10) {
+                info
+                Spacer(minLength: 0)
+                guess
             }
             VStack(alignment: .leading, spacing: 8) {
-                label
-                slots
+                info
+                guess
             }
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .background(theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    @ViewBuilder
+    private var guess: some View {
+        if session.canGuess, let onGuess { GuessButton(session: session, action: onGuess) }
+    }
+
+    private var info: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Hidden word")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(theme.ink)
+                Text(caption)
+                    .font(.caption)
+                    .foregroundStyle(theme.muted)
+            }
+            HiddenSlots(length: session.board.hidden.count, letters: session.hiddenShown, state: state, size: size)
+        }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("hiddenWord")
         #if DEBUG
         // UI tests read the answer here.
         .accessibilityValue(ProcessInfo.processInfo.arguments.contains("-uiTesting") ? Text(verbatim: session.board.hidden) : Text(verbatim: ""))
         #endif
-    }
-
-    private var label: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("Hidden word")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(theme.ink)
-            Text(caption)
-                .font(.caption)
-                .foregroundStyle(theme.muted)
-        }
-        .layoutPriority(1)
-    }
-
-    private var slots: some View {
-        HiddenSlots(length: session.board.hidden.count, letters: session.hiddenShown, state: state, size: size)
     }
 
     private var state: HiddenSlots.State {
@@ -158,8 +245,10 @@ struct HiddenWordRow: View {
 
     private var caption: LocalizedStringResource {
         switch session.hiddenState {
-        case .unknown: "\(session.board.hidden.count) letters · the leftover ones"
-        case .guessed: "Guessed · +\(session.scoring.hiddenGuessed)"
+        case .unknown: session.isWon
+            ? "\(session.board.hidden.count) letters · the leftover ones"
+            : "\(session.board.hidden.count) letters · hint −\(session.scoring.hint)"
+        case .guessed: "Guessed · +\(session.hiddenPoints)"
         case .revealed: "Revealed · +\(session.scoring.hiddenRevealed)"
         }
     }

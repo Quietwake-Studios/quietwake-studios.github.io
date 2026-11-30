@@ -28,6 +28,10 @@ DEVICES = {
                        inner_radius=44, text_scale=1, pad=(60, 36), callout_scale=1),
     "ipad-13": dict(size=(1032, 1376), scale=2, phone_left=136, phone_width=760, bezel=14, radius=48,
                     inner_radius=34, text_scale=1.55, pad=(84, 72), callout_scale=1.6),
+    # iPhone Duo, inner display in landscape (2853×2007, 1.1): the text on the left, the open
+    # phone on the right; no callouts.
+    "iphone-duo": dict(size=(951, 669), scale=3, landscape=True, text_width=262, phone_width=580, bezel=8,
+                       radius=34, inner_radius=27, text_scale=0.8, pad=(56, 40), callout_scale=1),
 }
 
 # Quietwake Studios' free-collection copy (2026-11-05): say why the game exists, never sell
@@ -41,20 +45,21 @@ TEXT = {
         2: ("A new challenge<br><span>every day.</span>", "In English and in Spanish."),
         3: ("Play with<br><span>your friends.</span>", "Same words,<br>see who's faster."),
         4: ("Earned<br><span>by playing.</span>", "An album of every word,<br>themes and more."),
-        5: ("A hidden word<br><span>in every puzzle.</span>", "Made of the letters left over."),
+        5: ("A hidden word<br><span>in every puzzle.</span>", "A letter shows every 3 words."),
     },
     "es": {
         1: ("Sopa de letras<br><span>con temas.</span>", "Océano, espacio, café<br>y más."),
         2: ("Un reto nuevo<br><span>cada día.</span>", "En español y en inglés."),
         3: ("Juega con<br><span>tus amigos.</span>", "Las mismas palabras, a ver<br>quién va más rápido."),
         4: ("Todo se gana<br><span>jugando.</span>", "Un álbum con cada palabra,<br>temas y más."),
-        5: ("Una palabra oculta<br><span>en cada sopa.</span>", "Hecha con las letras que sobran."),
+        5: ("Una palabra oculta<br><span>en cada sopa.</span>", "Cada 3 palabras se ve una letra."),
     },
 }
 
 CALLOUT_TEXT = {
-    "en": {"streak": "9-day streak", "hidden": "+100"},
-    "es": {"streak": "Racha de 9 días", "hidden": "+100"},
+    # 1.1: guessing early pays up to +200 (less with every word found).
+    "en": {"streak": "9-day streak", "hidden": "up to +200"},
+    "es": {"streak": "Racha de 9 días", "hidden": "hasta +200"},
 }
 
 ICON = {
@@ -147,7 +152,7 @@ def build(device, language, number, style=None, image_src=None):
 
     def place(anchor):
         x, y = anchor
-        px = spec["phone_left"] + spec["phone_width"] + (x - 390) * spec["callout_scale"]
+        px = spec.get("phone_left", 0) + spec["phone_width"] + (x - 390) * spec["callout_scale"]
         py = phone_top + (y - frame["phone_top"]) * spec["callout_scale"]
         return f"right:{w - px:.1f}px;top:{py:.1f}px;transform:scale({spec['callout_scale']});transform-origin:top right"
 
@@ -158,9 +163,15 @@ def build(device, language, number, style=None, image_src=None):
     css = CSS % dict(
         w=w, h=h, offset_k=1 if k == 1 else 0.5,
         pad_top=spec["pad"][0], pad_x=spec["pad"][1], gap=round(16 * k), h1=round(TITLE_SIZE * k), sub_size=round(24 * k),
-        phone_left=spec["phone_left"], phone_top=phone_top, phone_width=spec["phone_width"], bezel=spec["bezel"],
+        phone_left=spec.get("phone_left", 0), phone_top=phone_top, phone_width=spec["phone_width"], bezel=spec["bezel"],
         radius=spec["radius"], inner_radius=spec["inner_radius"], bezel_color=frame["bezel_color"], shadow=frame["shadow"],
     )
+    if spec.get("landscape"):
+        callouts = ""
+        css += f"""
+header {{ left: {spec["pad"][1]}px; right: auto; top: 50%; transform: translateY(-50%); width: {spec["text_width"]}px; padding: 0; }}
+.phone {{ left: auto; right: {spec["pad"][1]}px; top: 50%; margin-top: 0; transform: translateY(-50%); }}
+"""
     head = store_style.head(style or store_style.load(ROOT), frame["name"])
     return f"""<!doctype html><html lang="{language}"><head><meta charset="utf-8">{head}<style>{css}</style></head><body>
 <header><h1>{title}</h1>{f"<p>{subtitle}</p>" if subtitle else ""}</header>

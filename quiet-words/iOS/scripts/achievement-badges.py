@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Renders the 10 Game Center badges to AppStore/achievements/<id>.png (1024×1024, no alpha).
+"""Renders the Game Center badges (12 since 1.1) to AppStore/achievements/<id>.png (1024×1024, no alpha).
 
     python3 scripts/achievement-badges.py
 
@@ -80,6 +80,9 @@ BADGES = {
     # Seven days marked.
     "qw_daily_7": (TEAL, WHITE, calendar(WHITE) + [dot(" ".join(
         [circle(x, 54, 2.8) for x in (38, 46, 54, 62)] + [circle(x, 63, 2.8) for x in (38, 46, 54)]), WHITE)]),
+    # Two weeks: the calendar with two full rows of seven days (1.1, the Rainbow marker).
+    "qw_daily_14": (TEAL, WHITE, calendar(WHITE) + [dot(" ".join(
+        [circle(round(36 + i * 28 / 6, 2), y, 1.7) for y in (54, 63) for i in range(7)]), WHITE)]),
     # A month: the calendar with a check.
     "qw_daily_30": (NIGHT, NIGHT_INK, calendar(NIGHT_INK) + [line("M40 57 L47 64 L61 50", NIGHT_INK)]),
     # A clock under five minutes.

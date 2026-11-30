@@ -16,6 +16,7 @@
 		43D2A8E846C0C1092D637E2B /* QuietUI in Frameworks */ = {isa = PBXBuildFile; productRef = 499E2B22AE31CE44A6788867 /* QuietUI */; };
 		45B035D5F22ECF67ABB1343B /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC1FA7AD2AA7A904835E3739 /* SettingsView.swift */; };
 		52F68207982C9466E4E4C7B8 /* Reminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DCECA1C5EDAF647242E1C51 /* Reminders.swift */; };
+		599630B92B94C5B3CFB8D78F /* RainbowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56C2C11BF8D06768DF27EB3C /* RainbowTests.swift */; };
 		660C81D7A43F55A81B67E9F2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DF336E4285D232E91368AA45 /* Assets.xcassets */; };
 		678583DAE77FEB3F841BE7AF /* FriendProfileScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57B05A45AD5420C950E8B3F9 /* FriendProfileScreen.swift */; };
 		6B88C8C222FEF3470E29D25A /* QuietWordsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCD000C4A5D333FE894DE324 /* QuietWordsApp.swift */; };
@@ -36,6 +37,7 @@
 		C25084CC888001B93B215F6C /* GameModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9995F6260E870CE8917AED08 /* GameModel.swift */; };
 		C4353C39E953FD10EA1C0D55 /* Appearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89E0D2F5235315463D74F300 /* Appearance.swift */; };
 		C7FB582E98CB011EAEEB2DA3 /* WordLanguageSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54CF6E71A05CF39BEB18A3F2 /* WordLanguageSheet.swift */; };
+		CC38BD6154276DE632592A55 /* SystemScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5136F0D94955A5C0F859A139 /* SystemScreen.swift */; };
 		CEC4AB5076F127648AE418D0 /* CollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB13B8877CEFC7013DDABCC0 /* CollectionView.swift */; };
 		D1AE437845B33C31FB7D22CF /* GameplayUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45BFF97F63A96EC824408579 /* GameplayUITests.swift */; };
 		D2E18D23574827DE83662444 /* NewGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F309894B27716D875B811A63 /* NewGameView.swift */; };
@@ -78,7 +80,9 @@
 		4472C0C075261DACCD8DFC6F /* TutorialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorialView.swift; sourceTree = "<group>"; };
 		44DDE72856B0CF1826C95A23 /* BoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardView.swift; sourceTree = "<group>"; };
 		45BFF97F63A96EC824408579 /* GameplayUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameplayUITests.swift; sourceTree = "<group>"; };
+		5136F0D94955A5C0F859A139 /* SystemScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemScreen.swift; sourceTree = "<group>"; };
 		54CF6E71A05CF39BEB18A3F2 /* WordLanguageSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordLanguageSheet.swift; sourceTree = "<group>"; };
+		56C2C11BF8D06768DF27EB3C /* RainbowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainbowTests.swift; sourceTree = "<group>"; };
 		57B05A45AD5420C950E8B3F9 /* FriendProfileScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FriendProfileScreen.swift; sourceTree = "<group>"; };
 		584DDC48E1014CD0C01BA0E5 /* LanguagePill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguagePill.swift; sourceTree = "<group>"; };
 		59474F8170721513F832DD75 /* QuietWordsAppTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = QuietWordsAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -310,6 +314,7 @@
 				584DDC48E1014CD0C01BA0E5 /* LanguagePill.swift */,
 				87EB04B95AB0EF2C2B93BCA1 /* LookUp.swift */,
 				E5B0DDAFEAEC897113EE7FD7 /* Rewards.swift */,
+				5136F0D94955A5C0F859A139 /* SystemScreen.swift */,
 			);
 			path = DesignSystem;
 			sourceTree = "<group>";
@@ -318,6 +323,7 @@
 			isa = PBXGroup;
 			children = (
 				5A52CF7180B6C67B2D422A1A /* DailyRuleTests.swift */,
+				56C2C11BF8D06768DF27EB3C /* RainbowTests.swift */,
 				15C80372CAB4701DF76AAF2E /* ReminderTests.swift */,
 				1F3330CF2FAF41DEDA8FD26C /* TutorialBoardTests.swift */,
 			);
@@ -457,6 +463,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B6C9ECD806E40810068AA4EB /* DailyRuleTests.swift in Sources */,
+				599630B92B94C5B3CFB8D78F /* RainbowTests.swift in Sources */,
 				ECCDCECB941E03BBFECAA508 /* ReminderTests.swift in Sources */,
 				D5424D0A571A4F7E875E4A6E /* TutorialBoardTests.swift in Sources */,
 			);
@@ -492,6 +499,7 @@
 				97BBDA1F01F8A54B22CE9406 /* Rewards.swift in Sources */,
 				45B035D5F22ECF67ABB1343B /* SettingsView.swift in Sources */,
 				7C313FB2381B0D7F4337D7C1 /* SummarySheet.swift in Sources */,
+				CC38BD6154276DE632592A55 /* SystemScreen.swift in Sources */,
 				108ADC3BB8C19FFDE4F57225 /* TutorialView.swift in Sources */,
 				C7FB582E98CB011EAEEB2DA3 /* WordLanguageSheet.swift in Sources */,
 				303CB593498D696D9F9A357A /* WordParts.swift in Sources */,
@@ -556,7 +564,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -575,7 +583,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -722,7 +730,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -735,7 +743,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

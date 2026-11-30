@@ -35,7 +35,7 @@ struct CollectionView: View {
             .frame(maxWidth: Layout.column(sizeClass))
             .frame(maxWidth: .infinity)
         }
-        .screen(Text("Collection"))
+        .systemScreen(Text("Collection"))
         .onAppear {
             guard !didAppear else { return }
             didAppear = true
@@ -159,8 +159,11 @@ struct AlbumThemeView: View {
             .padding(.vertical, 12)
         }
         .lookUpSheet($lookUp)
-        .screen(Text(verbatim: item.localizedName)) {
-            Text(verbatim: "\(count.found)/\(count.total)").font(.headline.monospacedDigit()).foregroundStyle(theme.muted)
+        .systemScreen(Text(verbatim: item.localizedName))
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Text(verbatim: "\(count.found)/\(count.total)").font(.headline.monospacedDigit()).foregroundStyle(theme.muted)
+            }
         }
     }
 }
@@ -278,7 +281,7 @@ private struct AchievementsList: View {
         switch achievement {
         case .words100, .words1000, .words10000:
             .count(progress.wordsFound, of: achievement.target)
-        case .habit, .consistency:
+        case .habit, .twoWeeks, .consistency:
             .streak(progress.bestStreak, of: achievement.target)
         case .themeComplete:
             .percent(app.profile.album.bestThemeFraction(in: app.library))
@@ -367,7 +370,7 @@ private struct MarkerPreview: View {
             Canvas { context, size in
                 let rect = CGRect(x: 4, y: size.height / 2 - 10, width: size.width - 8, height: 20)
                 var local = context
-                marker.draw(Path(roundedRect: rect, cornerRadius: 10), rect: rect, theme: theme, dark: colorScheme == .dark, in: &local)
+                marker.draw(Path(roundedRect: rect, cornerRadius: 10), rect: rect, theme: theme, dark: colorScheme == .dark, order: -1, in: &local)
             }
             .frame(width: 90, height: 30)
             Text(verbatim: "MAREA").font(.system(size: 11, weight: .semibold, design: .rounded)).tracking(4).foregroundStyle(theme.ink)

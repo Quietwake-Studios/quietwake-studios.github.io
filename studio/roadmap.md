@@ -38,7 +38,7 @@ Notas del usuario para no olvidarlas; sigue pensando en más detalles.
 
 1. Decidir el modelo con tiempo (antes de crear la app en App Store Connect): **pago único al descargar** es lo único compatible hoy con "sin compras in-app"; "gratis + desbloqueo" obliga a cambiar los principios de la familia y se decide aparte.
 2. Firmar el **Paid Apps Agreement** en App Store Connect › Business.
-3. Cargar **datos bancarios** (cuenta que reciba USD) y **fiscales** (formulario W-8BEN como persona en Colombia; revisar tratado y retenciones).
+3. Cargar **datos bancarios** (cuenta que reciba USD) y **fiscales** (formulario W-8BEN como persona en Colombia; revisar tratado y retenciones). Estado (2026-11-29): el usuario ya firmó el Paid Apps Agreement (queda "Pending User Info" hasta que se procese el banco), cargó una cuenta en USD y llenó el "Certificate of Foreign Status" y el W-8BEN (los dos Active). Free Apps Agreement y DSA activos desde el 2026-10-29. Revisar las retenciones con un contador antes de cobrar. Colombia no tiene tratado de doble tributación con EE. UU.: la línea 9 (tratado) del W-8BEN no aplica; en 6a va el número de identificación tributaria colombiano (cédula/NIT del RUT). Lo mismo para Google Play (perfil de pagos) cuando haya algo de pago.
 4. Inscribirse al **App Store Small Business Program** (comisión del 15 % en vez del 30 %).
 5. Definir precio y países; revisar si cambia la etiqueta de edad o la de privacidad (no debería: sigue "Data Not Collected").
 6. Ficha y web: decir qué incluye sin precio en las imágenes (Apple no permite precios en los assets).

@@ -9,13 +9,18 @@ public enum Generator {
     ///   - pool: candidate words; the order matters only through the seeded shuffle.
     ///   - hidden: candidate hidden words (board form).
     ///   - longHidden: Sunday's daily: only the longest hidden lengths of the level.
+    ///   - known: free play only (2026-11-29): the player's album words of this theme and
+    ///     language (board form). They're picked less often (`weightedPool`). Empty for the
+    ///     daily, which must stay the same board for everyone.
     public static func board(key: String, pool: [Word], hidden: [String], language: WordLanguage, level: Level,
-                             longHidden: Bool = false, blocklist: [String], maxAttempts: Int = 600) -> Board? {
+                             longHidden: Bool = false, blocklist: [String], known: Set<String> = [],
+                             maxAttempts: Int = 600) -> Board? {
         var lengths = level.hiddenLength
         if longHidden { lengths = max(lengths.lowerBound, lengths.upperBound - 2)...lengths.upperBound }
         let hiddenOptions = hidden.filter { lengths.contains($0.count) && WordText.isBoardText($0, language: language) }
         guard !hiddenOptions.isEmpty else { return nil }
-        let words = eligible(pool, level: level, language: language)
+        let all = eligible(pool, level: level, language: language)
+        let words = known.isEmpty ? all : weightedPool(all, known: known, size: max(level.typicalWords * 4, 60), key: key)
         let block = blocklist.map(Array.init)
         for attempt in 0..<maxAttempts {
             var rng = SeededRandom(seed: FNV1a.hash("\(key)#\(attempt)"))
@@ -23,7 +28,35 @@ public enum Generator {
                 return board
             }
         }
+        // A weighted pool too small to finish a board: the whole list, unweighted.
+        if !known.isEmpty {
+            return board(key: key, pool: pool, hidden: hidden, language: language, level: level, longHidden: longHidden,
+                         blocklist: blocklist, maxAttempts: maxAttempts)
+        }
         return nil
+    }
+
+    /// Free play: `size` words drawn without replacement, the ones already in the album with
+    /// weight 1 and new ones with weight 4, so a theme keeps showing words the player hasn't
+    /// found. Integer draws from `SeededRandom` (key + "#album"): the same key and album give
+    /// the same pool on every device.
+    static func weightedPool(_ words: [Word], known: Set<String>, size: Int, key: String) -> [Word] {
+        var rng = SeededRandom(seed: FNV1a.hash("\(key)#album"))
+        var rest = words
+        var weights = rest.map { known.contains($0.letters) ? 1 : 4 }
+        var total = weights.reduce(0, +)
+        var picked: [Word] = []
+        while picked.count < size, total > 0 {
+            var r = rng.nextInt(in: 0...(total - 1))
+            var i = 0
+            while r >= weights[i] {
+                r -= weights[i]
+                i += 1
+            }
+            picked.append(rest.remove(at: i))
+            total -= weights.remove(at: i)
+        }
+        return picked
     }
 
     /// Words that can go on a board of this level: right group and length, board letters, no
@@ -133,7 +166,7 @@ public enum Generator {
         }
 
         guard hiddenLengths.contains(free) else { return nil }
-        if level == .hard, placed.filter({ $0.word.group != .common }).count < 3 { return nil }
+        if level >= .hard, placed.filter({ $0.word.group != .common }).count < 3 { return nil }
         let placedLetters = Set(placed.map { String($0.letters) })
         let options = hiddenOptions.filter { $0.count == free && !placedLetters.contains($0) }
         guard !options.isEmpty else { return nil }

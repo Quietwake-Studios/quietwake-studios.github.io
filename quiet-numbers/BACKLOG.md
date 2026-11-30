@@ -30,6 +30,11 @@
 
 ## Siguiente
 
+### "Jugar" en la tarjeta de Inicio entra directo al reto de hoy (como Quiet Words 1.1)
+- **Qué:** hoy "Jugar" en la tarjeta del reto de Inicio abre la pantalla del Reto diario. En Quiet Words 1.1 (2026-11-29) entra directo a la partida de hoy (con la misma pregunta "Continuar / Empezar de nuevo" si hay un intento a medias); si el reto de hoy ya está completado, el botón dice "See calendar" / "Ver calendario" y abre el Reto diario (desde ahí siguen las repeticiones). Terminar un reto sigue volviendo al calendario.
+- **Cuándo:** en la próxima versión de esta app; repetir los UI tests de Words (`testPlayFromHomeOpensTodaysGame`, `testSeeCalendarWhenTodayIsDone`).
+- **Por qué:** un toque menos para lo que se hace todos los días; aprobado por el usuario para la familia (2026-11-29), probado primero en Quiet Words.
+
 ### Ficha y tienda: lo aprendido el 2026-11-18
 - **Cuándo:** en la próxima versión que se envíe.
 - **Qué:**

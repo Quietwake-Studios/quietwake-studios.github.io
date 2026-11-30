@@ -24,17 +24,20 @@ read -r -a APPEARANCES <<< "${APPEARANCES:-light dark}"
 
 # name|seconds to wait|launch arguments (the summary sheet comes after the reveal animation).
 SCREENS=(
-  "01-game|8|-demo -completeToday -startGame -seedKey quiet-store -level medium -theme ocean -found 7 -demoClock 192"
-  "02-daily|8|-demo -completeToday -open daily"
-  "03-leaderboards|8|-demo -completeToday -open leaderboards"
-  "04-album|8|-demo -completeToday -forceLookUp -albumTheme ocean"
-  "05-hidden|16|-demo -completeToday -startGame -seedKey quiet-win -level medium -theme space -nearlyWon -won -demoClock 248"
-  "06-home|8|-demo -completeToday"
+  "01-game|12|-demo -completeToday -startGame -seedKey quiet-store -level medium -theme ocean -found 7 -demoClock 192"
+  "02-daily|12|-demo -completeToday -open daily"
+  "03-leaderboards|12|-demo -completeToday -open leaderboards"
+  "04-album|12|-demo -completeToday -forceLookUp -albumTheme ocean"
+  "05-hidden|26|-demo -completeToday -startGame -seedKey quiet-win -level medium -theme space -nearlyWon -won -demoClock 248"
+  "06-home|12|-demo -completeToday"
 )
 
 RUNTIME="$(xcrun simctl list runtimes -j | python3 -c '
 import json, sys
-ios = [r for r in json.load(sys.stdin)["runtimes"] if r["platform"] == "iOS" and r["isAvailable"]]
+import re
+# The plain iOS runtime: device-specific ones (e.g. "iOS-27-2-iPhone19-4", iPhone Duo) do not run every iPhone.
+ios = [r for r in json.load(sys.stdin)["runtimes"] if r["platform"] == "iOS" and r["isAvailable"]
+       and re.fullmatch(r"com\.apple\.CoreSimulator\.SimRuntime\.iOS-\d+-\d+", r["identifier"])]
 print(ios[-1]["identifier"])')"
 
 xcodebuild build -project QuietWords.xcodeproj -scheme QuietWords -destination 'generic/platform=iOS Simulator' \

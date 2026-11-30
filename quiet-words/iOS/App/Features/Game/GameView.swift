@@ -2,8 +2,9 @@ import QuietUI
 import QuietWordsCore
 import SwiftUI
 
-/// The game screen. iPhone: board, hidden word, list below, actions at the bottom. iPad
-/// (regular width): the list beside the board.
+/// The game screen. iPhone: board, hidden word, list below; Hint and Guess are system toolbar
+/// items (the bottom bar; on iPhone Duo, the side region). iPad (regular width): the list
+/// beside the board. Everything from the space available, never from the device.
 struct GameView: View {
     let model: GameModel
     let kind: GameKind
@@ -21,6 +22,14 @@ struct GameView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(AppModel.self) private var app
     @State private var guessing = false
+    /// One row of the word list (Dynamic Type), to keep at least 3 visible under the board.
+    @ScaledMetric(relativeTo: .subheadline) private var listRow: CGFloat = 21
+    @ScaledMetric(relativeTo: .footnote) private var smallListRow: CGFloat = 18
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Measured heights of the header and the hidden word (they depend on text size and on
+    /// whether Guess stacks under the slots), so the board leaves room for 3 rows of words.
+    @State private var headerHeight: CGFloat?
+    @State private var hiddenHeight: CGFloat?
     @State private var confirmsRestart = false
 
     private var session: GameSession { model.session }
@@ -28,7 +37,9 @@ struct GameView: View {
     var body: some View {
         GeometryReader { proxy in
             Group {
-                if sizeClass == .regular, proxy.size.width > proxy.size.height * 0.9 || proxy.size.width > 900 {
+                // Side by side only when the space is wide (iPad landscape, iPhone Duo open);
+                // tall (iPad portrait) keeps the list under the board, as on iPhone (1.1).
+                if sizeClass == .regular, proxy.size.width > proxy.size.height * 0.9 {
                     wide(proxy.size)
                 } else {
                     compact(proxy.size)
@@ -37,7 +48,21 @@ struct GameView: View {
             .frame(width: proxy.size.width, height: proxy.size.height)
         }
         .background(theme.background)
-        .toolbar(.hidden, for: .navigationBar)
+        // The system bar (1.1): its back button and the menu as a toolbar item, which iPhone
+        // Duo moves beside the camera.
+        .navigationTitle(Text(verbatim: app.library.theme(session.themeID)?.localizedName ?? ""))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { menu }
+            // Hint is a system item with icon and title (1.1): the bottom bar on iPhone and
+            // iPad, the side region next to back and "…" on iPhone Duo. Guess lives with the
+            // hidden word (2026-11-30).
+            // At the trailing end of the bottom bar, near the thumb.
+            ToolbarItemGroup(placement: .bottomBar) {
+                Spacer()
+                hintButton
+            }
+        }
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
             while !Task.isCancelled {
@@ -45,6 +70,10 @@ struct GameView: View {
                 if !session.isWon { model.tick() }
             }
         }
+        #if DEBUG
+        // `-openGuess`: opens the guess sheet (review captures).
+        .onAppear { if ProcessInfo.processInfo.arguments.contains("-openGuess"), session.canGuess { guessing = true } }
+        #endif
         .sheet(isPresented: $guessing) {
             GuessSheet(model: model)
                 .presentationDetents([.height(330)])
@@ -76,81 +105,114 @@ struct GameView: View {
 
     // MARK: Layouts
 
+    /// Board, hidden word and list from the height there is: a short screen (iPhone Duo's
+    /// cover display, a phone in landscape) gets a one-line header and a slim hidden word;
+    /// the board shrinks to leave at least 3 rows of words, and if it would get too small the
+    /// list uses a smaller font instead of disappearing (1.1).
     private func compact(_ size: CGFloat2) -> some View {
-        let boardSize = min(size.width - 32, Layout.boardWidth(sizeClass), size.height * 0.48)
+        // Accessibility text sizes count as short too: the header and the hidden word stay
+        // slim (and capped), so the space goes to the board and the list.
+        let short = size.height < 640 || typeSize.isAccessibilitySize
+        // Measured once laid out; estimates for the first pass.
+        let header = headerHeight ?? (short ? 36 : 72)
+        let hidden = hiddenHeight ?? (short ? 30 : 116)
+        let gaps: CGFloat = short ? 6 + 8 + 8 + 4 : 12 + 12 + 10 + 4
+        func board(listRow: CGFloat) -> CGFloat {
+            let list = 3 * listRow + 3 * 4 + 20   // 3 rows, their spacing, the "Words" header
+            return min(size.width - 32, Layout.boardWidth(sizeClass), size.height - header - hidden - gaps - list)
+        }
+        let minimumBoard: CGFloat = 220
+        let small = board(listRow: listRow) < minimumBoard
+        let boardSize = max(160, board(listRow: small ? smallListRow : listRow))
+        let width = max(boardSize + 40, 440)
         return VStack(spacing: 0) {
-            topBar
-                .padding(.horizontal, 20)
-                .padding(.top, 4)
+            Group {
+                if short { shortHeader } else { topBar }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .padding(.horizontal, 20)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
             BoardView(model: model, size: boardSize)
-                .padding(.top, 12)
-            VStack(spacing: 10) {
-                HiddenWordRow(session: session)
+                .padding(.top, short ? 6 : 12)
+            VStack(spacing: short ? 8 : 10) {
+                Group {
+                    if short {
+                        HiddenSlotsRow(session: session) { guessing = true }
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    } else {
+                        HiddenWordRow(session: session) { guessing = true }
+                    }
+                }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hiddenHeight = $0 }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 6) {
                         wordsHeader
-                        WordListView(session: session)
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        WordListView(session: session, font: small ? .footnote : .subheadline)
                     }
                     .padding(.horizontal, 4)
                 }
                 .scrollBounceBehavior(.basedOnSize)
+                .accessibilityIdentifier("wordList")
             }
             .padding(.horizontal, 20)
-            .padding(.top, 12)
-            actions
-                .padding(.horizontal, 20)
-                .padding(.bottom, 8)
+            .padding(.top, short ? 8 : 12)
+            .padding(.bottom, 4)
+            .frame(maxWidth: width)
         }
     }
 
+    /// Short screens: score and "Level · time" on one line.
+    private var shortHeader: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(session.score, format: .number)
+                .font(.score(size: 26))
+                .foregroundStyle(theme.ink)
+                .contentTransition(.numericText(value: Double(session.score)))
+                .animation(.quiet, value: session.score)
+                .accessibilityLabel(Text("Score \(session.score)"))
+                .accessibilityIdentifier("score")
+            contextText
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// The panel beside the board never gets narrower than this: Hint and Guess must fit
+    /// without truncating (1.1).
+    private static let panelWidth: CGFloat = 380
+
     private func wide(_ size: CGFloat2) -> some View {
-        let boardSize = min(size.height - 80, size.width * 0.58, 680)
+        let boardSize = max(240, min(size.height - 48, size.width - Self.panelWidth - 36 - 48, 680))
         return HStack(alignment: .center, spacing: 36) {
             BoardView(model: model, size: boardSize)
             VStack(alignment: .leading, spacing: 16) {
-                HStack {
-                    backButton
-                    Spacer()
-                    menu
-                }
                 VStack(alignment: .leading, spacing: 4) {
                     scoreText
                     contextText
                 }
-                HiddenWordRow(session: session, size: 30)
+                HiddenWordRow(session: session, size: 30) { guessing = true }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 8) {
                         wordsHeader
                         WordListView(session: session, columns: 2)
                     }
                 }
-                actions
+                .accessibilityIdentifier("wordList")
             }
-            .frame(maxWidth: 420)
+            .frame(minWidth: Self.panelWidth, maxWidth: 440)
         }
-        .padding(32)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 16)
     }
 
     // MARK: Parts
 
     private var topBar: some View {
-        HStack {
-            backButton
-            Spacer()
-            VStack(spacing: 4) {
-                scoreText
-                contextText
-            }
-            Spacer()
-            menu
+        VStack(spacing: 4) {
+            scoreText
+            contextText
         }
-    }
-
-    private var backButton: some View {
-        Button { dismiss() } label: { RoundIconLabel(systemImage: "chevron.backward") }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("Back"))
-            .accessibilityIdentifier("back")
+        .frame(maxWidth: .infinity)
     }
 
     private var menu: some View {
@@ -160,9 +222,8 @@ struct GameView: View {
                 Button(action: onNewGame) { Label("New Game", systemImage: "plus") }
             }
         } label: {
-            RoundIconLabel(systemImage: "ellipsis")
+            Label("Menu", systemImage: "ellipsis")
         }
-        .accessibilityLabel(Text("Menu"))
         .accessibilityIdentifier("menu")
     }
 
@@ -176,18 +237,18 @@ struct GameView: View {
             .accessibilityIdentifier("score")
     }
 
+    /// Level (or Daily) and the clock; the theme is the navigation title.
     private var contextText: some View {
-        let theme = app.library.theme(session.themeID)?.localizedName ?? ""
         let time = Duration.seconds(session.elapsedSeconds).formatted(.time(pattern: .minuteSecond))
         return Group {
             switch kind {
             case .free:
-                Text("\(theme) · \(Text(session.level.title)) · \(time)")
+                Text("\(Text(session.level.title)) · \(time)")
             case .daily(_, let isReplay):
                 if isReplay {
-                    Text("Replay · \(theme) · \(time)")
+                    Text("Replay · \(time)")
                 } else {
-                    Text("Daily · \(theme) · \(time)")
+                    Text("Daily · \(time)")
                 }
             }
         }
@@ -210,35 +271,16 @@ struct GameView: View {
         }
     }
 
-    private var actions: some View {
-        HStack(spacing: 10) {
-            Button(action: model.requestHint) {
-                HStack(spacing: 6) {
-                    Image(systemName: "lightbulb")
-                    Text("Hint")
-                    Text(verbatim: "−\(session.scoring.hint)").foregroundStyle(theme.muted)
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-            }
-            .buttonStyle(CapsuleButtonStyle(isProminent: false))
-            .disabled(session.isWon)
-            .accessibilityLabel(Text("Hint, costs \(session.scoring.hint) points"))
-            .accessibilityIdentifier("hint")
-            Button { guessing = true } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "eye")
-                    Text("Guess")
-                    Text(verbatim: "+\(session.scoring.hiddenGuessed)").foregroundStyle(theme.accent)
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-            }
-            .buttonStyle(CapsuleButtonStyle(isProminent: false))
-            .disabled(!session.canGuess)
-            .accessibilityLabel(Text("Guess the hidden word, \(session.scoring.hiddenGuessed) points"))
-            .accessibilityIdentifier("guess")
+    private var hintButton: some View {
+        Button(action: model.requestHint) {
+            // The system draws toolbar items as their icon (it keeps only the image, also when
+            // the icon has text), so the cost shows next to the hidden word too (1.1).
+            Label { Text("Hint −\(session.scoring.hint)") } icon: { Image(systemName: "lightbulb") }
+                .labelStyle(.titleAndIcon)
         }
+        .disabled(session.isWon)
+        .accessibilityLabel(Text("Hint, costs \(session.scoring.hint) points"))
+        .accessibilityIdentifier("hint")
     }
 }
 
@@ -257,6 +299,9 @@ struct GuessSheet: View {
 
     private var session: GameSession { model.session }
     private var length: Int { session.board.hidden.count }
+    /// Letters the game already shows (1.1): pre-filled and fixed; the player types the rest.
+    private var locked: Set<Int> { session.hiddenState == .unknown ? session.hiddenShownPositions : [] }
+    private var open: [Int] { (0..<length).filter { !locked.contains($0) } }
 
     var body: some View {
         VStack(spacing: 14) {
@@ -264,12 +309,13 @@ struct GuessSheet: View {
                 .font(.system(.title3, design: .rounded, weight: .heavy))
                 .foregroundStyle(theme.ink)
                 .padding(.top, 28)
-            Text("A word of the theme made of the letters no word uses. Get it now for +\(session.scoring.hiddenGuessed).")
+            Text("A word of the theme made of the letters no word uses. Get it now for +\(session.guessPoints).")
                 .font(.subheadline)
                 .foregroundStyle(theme.muted)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
-            HiddenSlots(length: length, letters: typed, state: wrong ? .wrong : .typing, size: length > 7 ? 34 : 42)
+            HiddenSlots(length: length, letters: display, state: wrong ? .wrong : .typing, size: length > 7 ? 34 : 42,
+                        locked: locked, cursor: typed.count < open.count ? open[typed.count] : nil)
                 .modifier(Shake(amount: CGFloat(model.guessShake)))
                 .animation(reduceMotion ? nil : .linear(duration: 0.24), value: model.guessShake)
                 .onTapGesture { focused = true }
@@ -284,13 +330,15 @@ struct GuessSheet: View {
                 .frame(width: 1, height: 1)
                 .opacity(0.01)
                 .accessibilityLabel(Text("Hidden word"))
+                .accessibilityValue(Text(verbatim: display.map { $0 == " " ? "_" : String($0) }.joined(separator: " ")))
+                .accessibilityHint(locked.isEmpty ? Text(verbatim: "") : Text("Type the missing letters."))
                 .accessibilityIdentifier("guessField")
                 .onChange(of: text) { _, value in
                     wrong = false
                     let letters = WordText.normalize(value, language: session.language)
-                    let clipped = String(letters.prefix(length))
+                    let clipped = String(letters.prefix(open.count))
                     if clipped != value { text = clipped }
-                    if clipped.count == length { submit(clipped) }
+                    if clipped.count == open.count { submit(merged(clipped)) }
                 }
             Spacer(minLength: 0)
         }
@@ -299,7 +347,20 @@ struct GuessSheet: View {
         .onAppear { focused = true }
     }
 
-    private var typed: String { String(WordText.normalize(text, language: session.language).prefix(length)) }
+    private var typed: String { String(WordText.normalize(text, language: session.language).prefix(open.count)) }
+
+    /// The fixed letters in their places and the typed ones in the open slots (spaces for
+    /// the slots still empty).
+    private var display: String { merged(typed, fill: " ") }
+
+    private func merged(_ typed: String, fill: Character? = nil) -> String {
+        var chars = Array(session.board.hidden)
+        var next = Array(typed).makeIterator()
+        for i in open {
+            if let letter = next.next() { chars[i] = letter } else if let fill { chars[i] = fill }
+        }
+        return String(chars)
+    }
 
     private func submit(_ guess: String) {
         if model.guess(guess) {

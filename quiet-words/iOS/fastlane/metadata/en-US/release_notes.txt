@@ -1,1 +1,7 @@
-Game Center leaderboards and achievements are now available. Cleaner word language setting.
+- Best score now counts every level of free play.
+- Play on Home goes straight to today's challenge; once it's done, See calendar.
+- Your album fills faster: free play favors words you haven't found yet.
+- New Very Hard level: 14×14 boards, in free play.
+- The hidden word shows a letter every 3 words, and guessing it early pays more.
+- New Two Weeks achievement unlocks the Rainbow marker.
+- Better layouts for wider screens and iPhone Duo.

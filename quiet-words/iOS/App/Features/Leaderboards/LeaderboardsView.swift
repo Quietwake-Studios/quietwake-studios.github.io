@@ -21,7 +21,7 @@ struct LeaderboardsView: View {
     private var board: Leaderboard {
         switch tab {
         case .today: .daily(language)
-        case .best: .bestHard(language)
+        case .best: .best(language)
         case .streak: .longestStreak
         }
     }
@@ -34,7 +34,7 @@ struct LeaderboardsView: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            Segments(selection: $tab, options: [(.today, "Today"), (.best, "Best · Hard"), (.streak, "Streak")])
+            Segments(selection: $tab, options: [(.today, "Today"), (.best, "Best"), (.streak, "Streak")])
             HStack(spacing: 10) {
                 if tab != .streak {
                     Segments(selection: $language, options: [(.en, "English"), (.es, "Español")])
@@ -49,7 +49,7 @@ struct LeaderboardsView: View {
         .padding(.top, 14)
         .frame(maxWidth: Layout.column(sizeClass))
         .frame(maxWidth: .infinity)
-        .screen(Text("Leaderboards"))
+        .systemScreen(Text("Leaderboards"))
         // Opens on the language the player is on.
         .onAppear { language = app.wordLanguage }
         .task(id: "\(board.rawValue)-\(friendsOnly)-\(isSignedIn)") { await load() }

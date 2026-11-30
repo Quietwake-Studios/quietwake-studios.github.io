@@ -96,7 +96,7 @@ struct SettingsView: View {
             .frame(maxWidth: Layout.column(sizeClass))
             .frame(maxWidth: .infinity)
         }
-        .screen(Text("Settings"))
+        .systemScreen(Text("Settings"))
         #if DEBUG
         .onAppear { if ProcessInfo.processInfo.arguments.contains("-wordLanguageSheet") { choosesLanguage = true } }
         #endif

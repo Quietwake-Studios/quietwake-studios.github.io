@@ -169,6 +169,31 @@
       "image": "AppStore/achievements/qw_daily_7.png"
     },
     {
+      "id": "qw_daily_14",
+      "codeCase": "Achievement.twoWeeks",
+      "points": 50,
+      "hidden": false,
+      "achievableMoreThanOnce": false,
+      "reward": {
+        "en": "Rainbow marker",
+        "es": "Marcador Arcoíris"
+      },
+      "name": {
+        "en": "Two Weeks",
+        "es": "Dos semanas"
+      },
+      "preEarnedDescription": {
+        "en": "Complete 14 daily challenges in a row.",
+        "es": "Completa 14 retos diarios seguidos."
+      },
+      "earnedDescription": {
+        "en": "You completed 14 daily challenges in a row.",
+        "es": "Completaste 14 retos diarios seguidos."
+      },
+      "image": "AppStore/achievements/qw_daily_14.png",
+      "added": "2026-11-29 (1.1): not created in App Store Connect yet; badge image to draw with achievement-badges.py"
+    },
+    {
       "id": "qw_daily_30",
       "codeCase": "Achievement.consistency",
       "points": 100,
@@ -265,7 +290,7 @@
       "image": "AppStore/achievements/qw_in_the_red.png"
     }
   ],
-  "totalPoints": 620,
+  "totalPoints": 670,
   "leaderboards": [
     {
       "id": "qw_daily_en",
@@ -304,8 +329,26 @@
       "source": "Today's best daily result with Spanish words, sent after every attempt, 0 or negative too (AppModel.pushToGameCenter); time in context"
     },
     {
+      "id": "qw_best_en",
+      "codeCase": "Leaderboard.bestEN",
+      "type": "classic",
+      "recurrence": null,
+      "name": {
+        "en": "Best Score · English",
+        "es": "Mejor puntaje · Inglés"
+      },
+      "scoreFormat": "Integer",
+      "formatSuffix": {
+        "en": " points",
+        "es": " puntos"
+      },
+      "sortOrder": "High to Low",
+      "scoreSubmission": "Best score",
+      "source": "Best free-play score with English words, any level including Very Hard; dailies not included (PlayerProgress.bestFreeScore, 1.1)"
+    },
+    {
       "id": "qw_best_hard_en",
-      "codeCase": "Leaderboard.bestHardEN",
+      "codeCase": null,
       "type": "classic",
       "recurrence": null,
       "name": {
@@ -319,11 +362,30 @@
       },
       "sortOrder": "High to Low",
       "scoreSubmission": "Best score",
-      "source": "Best free-play Hard score with English words (PlayerProgress.bestScores)"
+      "source": "Best free-play Hard score with English words (PlayerProgress.bestScores)",
+      "retired": "2026-11-29 (1.1): replaced by qw_best_en/qw_best_es; the app no longer submits here. Not deleted in App Store Connect."
+    },
+    {
+      "id": "qw_best_es",
+      "codeCase": "Leaderboard.bestES",
+      "type": "classic",
+      "recurrence": null,
+      "name": {
+        "en": "Best Score · Spanish",
+        "es": "Mejor puntaje · Español"
+      },
+      "scoreFormat": "Integer",
+      "formatSuffix": {
+        "en": " points",
+        "es": " puntos"
+      },
+      "sortOrder": "High to Low",
+      "scoreSubmission": "Best score",
+      "source": "Best free-play score with Spanish words, any level including Very Hard; dailies not included (PlayerProgress.bestFreeScore, 1.1)"
     },
     {
       "id": "qw_best_hard_es",
-      "codeCase": "Leaderboard.bestHardES",
+      "codeCase": null,
       "type": "classic",
       "recurrence": null,
       "name": {
@@ -337,7 +399,8 @@
       },
       "sortOrder": "High to Low",
       "scoreSubmission": "Best score",
-      "source": "Best free-play Hard score with Spanish words (PlayerProgress.bestScores)"
+      "source": "Best free-play Hard score with Spanish words (PlayerProgress.bestScores)",
+      "retired": "2026-11-29 (1.1): replaced by qw_best_en/qw_best_es; the app no longer submits here. Not deleted in App Store Connect."
     },
     {
       "id": "qw_longest_streak",

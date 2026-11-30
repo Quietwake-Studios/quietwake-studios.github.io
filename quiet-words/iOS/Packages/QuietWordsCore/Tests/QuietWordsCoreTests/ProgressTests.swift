@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import QuietWordsCore
 
@@ -18,6 +19,40 @@ import Testing
         #expect(p.record(.dailyCompleted(longestStreak: 7)) == [.habit])
         #expect(p.record(.bothLanguages) == [.bilingual])
         #expect(p.progress(of: .words1000) == 0.1)
+    }
+
+    /// "Two Weeks" (1.1): a 14-day streak, between Habit (7) and Consistency (30).
+    @Test func twoWeeksAtFourteen() {
+        var p = PlayerProgress()
+        #expect(p.record(.dailyCompleted(longestStreak: 13)) == [.habit])
+        #expect(p.progress(of: .twoWeeks) == 13.0 / 14.0)
+        #expect(p.record(.dailyCompleted(longestStreak: 14)) == [.twoWeeks])
+        #expect(p.record(.dailyCompleted(longestStreak: 30)) == [.consistency])
+        #expect(Achievement.twoWeeks.target == 14 && !Achievement.twoWeeks.isHidden)
+        #expect(Achievement.allCases.count == 12)
+        #expect(Achievement(rawValue: "twoWeeks") == .twoWeeks)
+    }
+
+    /// A 1.0 profile with a best streak of 15 and no Two Weeks (it didn't exist): unlocked at
+    /// launch, once; a merge bringing a longer streak does the same.
+    @Test func reachedAchievementsUnlockRetroactively() throws {
+        var p = try progress(bestStreak: 15, unlocked: ["habit"])
+        #expect(p.bestStreak == 15 && !p.unlocked.contains(.twoWeeks))
+        #expect(p.unlockReached() == [.twoWeeks])
+        #expect(p.unlocked.contains(.twoWeeks) && p.unlockReached().isEmpty)
+        var short = PlayerProgress()
+        _ = short.record(.dailyCompleted(longestStreak: 5))
+        var merged = short.merged(with: try progress(bestStreak: 31, unlocked: []))
+        #expect(merged.unlockReached() == [.habit, .twoWeeks, .consistency])
+    }
+
+    /// A saved progress (as a 1.0 device would have it): this best streak, these unlocked.
+    func progress(bestStreak: Int, unlocked: [String]) throws -> PlayerProgress {
+        var base = PlayerProgress()
+        _ = base.record(.dailyCompleted(longestStreak: bestStreak))
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(base)) as! [String: Any]
+        json["unlocked"] = unlocked
+        return try JSONDecoder().decode(PlayerProgress.self, from: JSONSerialization.data(withJSONObject: json))
     }
 
     @Test func mergeKeepsTheMost() {

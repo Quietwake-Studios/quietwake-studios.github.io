@@ -44,16 +44,6 @@
         }
       }
     },
-    "%@ · %@ · %@": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@ · %3$@"
-          }
-        }
-      }
-    },
     "%@ · best %lld": {
       "localizations": {
         "es": {
@@ -167,6 +157,46 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%1$lld amigos ya jugaron; %2$@ va primero con %3$@."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld letters · hint −%lld": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld letter · hint −%lld"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld letters · hint −%lld"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld letra · pista −%2$lld"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld letras · pista −%2$lld"
                 }
               }
             }
@@ -574,16 +604,6 @@
         }
       }
     },
-    "Back": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Volver"
-          }
-        }
-      }
-    },
     "Badge": {
       "localizations": {
         "es": {
@@ -610,6 +630,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Insignia por ganar"
+          }
+        }
+      }
+    },
+    "Best": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejor"
           }
         }
       }
@@ -650,16 +680,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mejor racha: %1$lld de %2$lld días"
-          }
-        }
-      }
-    },
-    "Best · Hard": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mejor · Difícil"
           }
         }
       }
@@ -760,6 +780,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Colección"
+          }
+        }
+      }
+    },
+    "Complete 14 daily challenges in a row.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completa 14 retos diarios seguidos."
           }
         }
       }
@@ -894,12 +924,12 @@
         }
       }
     },
-    "Daily · %@ · %@": {
+    "Daily · %@": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reto · %1$@ · %2$@"
+            "value": "Reto · %@"
           }
         }
       }
@@ -1204,12 +1234,12 @@
         }
       }
     },
-    "Guess": {
+    "Guess +%lld": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adivinar"
+            "value": "Adivinar +%lld"
           }
         }
       }
@@ -1344,6 +1374,16 @@
         }
       }
     },
+    "Hidden word, %lld letters: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palabra oculta, %1$lld letras: %2$@"
+          }
+        }
+      }
+    },
     "Hidden word: %@": {
       "localizations": {
         "es": {
@@ -1380,6 +1420,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pista"
+          }
+        }
+      }
+    },
+    "Hint −%lld": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pista −%lld"
           }
         }
       }
@@ -2004,6 +2054,26 @@
         }
       }
     },
+    "Rainbow": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arcoíris"
+          }
+        }
+      }
+    },
+    "Rainbow marker": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcador Arcoíris"
+          }
+        }
+      }
+    },
     "Rate %@": {
       "localizations": {
         "es": {
@@ -2034,12 +2104,12 @@
         }
       }
     },
-    "Replay · %@ · %@": {
+    "Replay · %@": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Repetición · %1$@ · %2$@"
+            "value": "Repetición · %@"
           }
         }
       }
@@ -2170,6 +2240,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Puntajes de Game Center · recién actualizados"
+          }
+        }
+      }
+    },
+    "See calendar": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver calendario"
           }
         }
       }
@@ -2404,12 +2484,12 @@
         }
       }
     },
-    "The letters no word uses spell a word of the theme. Guess it early for +100, or it shows up at the end.": {
+    "The letters no word uses spell a word of the theme. Every 3 words one of them shows. Guess it early for up to +200, or it shows up at the end.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las letras que no usa ninguna palabra forman una palabra del tema. Adivínala antes por +100, o aparece al final."
+            "value": "Las letras que no usa ninguna palabra forman una palabra del tema. Cada 3 palabras se ve una. Adivínala antes por hasta +200, o aparece al final."
           }
         }
       }
@@ -2504,6 +2584,26 @@
         }
       }
     },
+    "Two Weeks": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dos semanas"
+          }
+        }
+      }
+    },
+    "Type the missing letters.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe las letras que faltan."
+          }
+        }
+      }
+    },
     "Underline": {
       "localizations": {
         "es": {
@@ -2530,6 +2630,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Versión"
+          }
+        }
+      }
+    },
+    "Very Hard": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muy difícil"
           }
         }
       }

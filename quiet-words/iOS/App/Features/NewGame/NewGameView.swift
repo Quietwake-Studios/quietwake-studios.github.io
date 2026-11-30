@@ -21,14 +21,19 @@ struct NewGameView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 10) {
-                    HStack(spacing: 8) {
-                        Segments(selection: $level, options: Level.allCases.map { ($0, $0.titleKey) })
+                    // Four levels since 1.1 (Very Hard, free play only): the language on its own row.
+                    Segments(selection: $level, options: Level.allCases.map { ($0, $0.titleKey) })
+                        .accessibilityIdentifier("levels")
+                    HStack(spacing: 10) {
                         LanguagePill(language: $app.wordLanguage)
+                        Text("\(Text(level.detail)) · \(app.wordLanguage.wordsTitle)")
+                            .font(.footnote)
+                            .foregroundStyle(theme.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
                     }
-                    Text("\(Text(level.detail)) · \(app.wordLanguage.wordsTitle)")
-                        .font(.footnote)
-                        .foregroundStyle(theme.muted)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10)], spacing: 10) {
+                    // Wide enough that names and "Badge" never truncate or break mid-word (1.1).
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 168), spacing: 10)], spacing: 10) {
                         ThemeCard(symbol: "shuffle", name: Text("Surprise"), detail: Text("Any theme"), progress: nil,
                                   isSelected: selection == nil) { selection = nil }
                             .accessibilityIdentifier("theme-surprise")
@@ -66,7 +71,7 @@ struct NewGameView: View {
             .padding(.bottom, 12)
             .accessibilityIdentifier("play")
         }
-        .screen(Text("New Game"))
+        .systemScreen(Text("New Game"))
         .onAppear {
             guard !didAppear else { return }
             didAppear = true
@@ -91,12 +96,12 @@ struct ThemeCard: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: symbol)
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(theme.primary)
-                        .frame(width: 24)
-                    name.font(.headline).foregroundStyle(theme.ink).lineLimit(1).minimumScaleFactor(0.8)
+                        .frame(width: 22)
+                    name.font(.headline).foregroundStyle(theme.ink).lineLimit(3).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
                 HStack {
@@ -106,6 +111,8 @@ struct ThemeCard: View {
                         Label("Badge", systemImage: "rosette")
                             .font(.caption.weight(.bold))
                             .foregroundStyle(theme.accent)
+                            .lineLimit(1)
+                            .fixedSize()
                     }
                 }
                 if let progress, progress.total > 0 {
@@ -119,7 +126,7 @@ struct ThemeCard: View {
                         }
                 }
             }
-            .padding(14)
+            .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background { SurfaceShape(shape: RoundedRectangle(cornerRadius: 20, style: .continuous)) }
             .overlay {

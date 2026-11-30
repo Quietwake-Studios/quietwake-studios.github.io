@@ -6,7 +6,7 @@ import QuietWordsCore
 
 /// `-demo`: a fixed, believable state for App Store screenshots, kept in memory only.
 /// Dates follow the real clock (so "Next challenge in…" counts down right): a 9-day daily
-/// streak ending yesterday (today too with `-completeToday`), a best streak of 12, some 1,200
+/// streak ending yesterday (today too with `-completeToday`), a best streak of 14 (Two Weeks, 1.1), some 1,200
 /// words in the album (Coffee & tea complete in both languages), a free game halfway, several
 /// rewards unlocked and sample leaderboards.
 enum DemoData {
@@ -20,10 +20,10 @@ enum DemoData {
 
     private static func day(_ offset: Int) -> String { DailyKey.dayKey(today, addingDays: offset)! }
 
-    /// The last 8 days, plus a 12-day run a month ago (the best streak).
+    /// The last 8 days, plus a 14-day run a few weeks ago (the best streak).
     private static var completedDays: [(day: String, score: Int, seconds: Int)] {
         (1...8).map { (day(-$0), 1_420 + ($0 * 37) % 190, 230 + ($0 * 23) % 120) }
-            + (14...25).map { (day(-$0), 1_380 + ($0 * 41) % 220, 250 + ($0 * 19) % 140) }
+            + (14...27).map { (day(-$0), 1_380 + ($0 * 41) % 220, 250 + ($0 * 19) % 140) }
     }
 
     /// How much of each theme's album is filled, per language (one theme complete: its badge).
@@ -47,10 +47,10 @@ enum DemoData {
         let found = WordLanguage.allCases.reduce(0) { $0 + album.total($1, in: library).found }
         let unlocked: Set<Achievement> = ProcessInfo.processInfo.arguments.contains("-unlockAll")
             ? Set(Achievement.allCases)
-            : [.firstPuzzle, .words100, .words1000, .themeComplete, .inPlainSight, .habit]
+            : [.firstPuzzle, .words100, .words1000, .themeComplete, .inPlainSight, .habit, .twoWeeks]
         var progress = PlayerProgress(unlocked: unlocked)
         _ = progress.record(.wordsFound(found))
-        _ = progress.record(.dailyCompleted(longestStreak: 12))
+        _ = progress.record(.dailyCompleted(longestStreak: 14))
         if let hard = wonHardGame() {
             for _ in 0..<57 { _ = progress.record(.won(hard, isFree: true)) }
         }
@@ -106,7 +106,7 @@ enum DemoData {
         let names = ["juli", "tatita12", "vale", "guss", "juanca", "cori16", "eliasb", "mariadelsea", "aleja", "nova47"]
         let scores: [Int] = switch board {
         case .dailyEN, .dailyES: [1_688, 1_671, 1_640, 1_612, 1_598, 1_574, 1_560, 1_533, 1_512, 1_490]
-        case .bestHardEN, .bestHardES: [2_640, 2_512, 2_455, 2_186, 2_140, 2_101, 2_046, 1_990, 1_932, 1_877]
+        case .bestEN, .bestES: [2_640, 2_512, 2_455, 2_186, 2_140, 2_101, 2_046, 1_990, 1_932, 1_877]
         case .longestStreak: [41, 33, 27, 12, 11, 10, 9, 8, 7, 6]
         }
         let seconds = [214, 236, 251, 268, 240, 290, 311, 284, 330, 356]

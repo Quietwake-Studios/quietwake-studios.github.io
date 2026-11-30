@@ -49,7 +49,9 @@ import Testing
     @Test func threeGuessesForTheHiddenWord() {
         var s = session()
         #expect(s.guess("nope") == .guessWrong(triesLeft: 2))
-        #expect(s.guess(s.board.hidden.lowercased()) == .guessRight(points: 100))
+        // Nothing found yet: 30 + 170.
+        #expect(s.guess(s.board.hidden.lowercased()) == .guessRight(points: 200))
+        #expect(s.score == 200)
         #expect(s.hiddenState == .guessed)
         #expect(s.guess("again") == nil)
         var t = session()
@@ -83,6 +85,69 @@ import Testing
         s.hint()
         let data = try JSONEncoder().encode(s)
         #expect(try JSONDecoder().decode(GameSession.self, from: data) == s)
+    }
+
+    /// The guess bonus (2026-11-29): round(30 + 170 × left / total), rounded half up.
+    @Test func guessBonusShrinksWithEachWord() {
+        let scoring = Scoring.standard
+        #expect(scoring.hiddenGuessPoints(left: 20, total: 20) == 200)
+        #expect(scoring.hiddenGuessPoints(left: 10, total: 20) == 115)
+        #expect(scoring.hiddenGuessPoints(left: 1, total: 20) == 39)      // 38.5 → 39
+        #expect(scoring.hiddenGuessPoints(left: 1, total: 17) == 40)
+        #expect(scoring.hiddenGuessPoints(left: 0, total: 17) == 30)
+        var s = session()
+        for i in 0..<5 {
+            let (a, b) = ends(s, i)
+            s.select(from: a, to: b)
+        }
+        let total = s.board.placements.count
+        let expected = scoring.hiddenGuessPoints(left: total - 5, total: total)
+        #expect(s.guessPoints == expected)
+        #expect(s.guess(s.board.hidden) == .guessRight(points: expected))
+        #expect(s.hiddenPoints == expected)
+        // Keeps its value: finding more words doesn't change what the guess earned.
+        let (a, b) = ends(s, 6)
+        s.select(from: a, to: b)
+        #expect(s.hiddenPoints == expected)
+    }
+
+    /// One letter of the hidden word every 3 words, in an order fixed by the board, never
+    /// more than length − 2 before the end; all of it once revealed.
+    @Test func hiddenLettersShowEveryThreeWords() {
+        var s = session(.hard)
+        let length = s.board.hidden.count
+        #expect(s.hiddenRevealOrder == session(.hard).hiddenRevealOrder)
+        #expect(Set(s.hiddenRevealOrder) == Set(0..<length))
+        #expect(s.hiddenShownPositions.isEmpty && s.hiddenShown == String(repeating: " ", count: length))
+        var shown: [Set<Int>] = []
+        for i in s.board.placements.indices.dropLast() {
+            let (a, b) = ends(s, i)
+            s.select(from: a, to: b)
+            shown.append(s.hiddenShownPositions)
+        }
+        for (k, positions) in shown.enumerated() {
+            let words = k + 1
+            #expect(positions.count == min(words / 3, length - 2))
+            #expect(positions == Set(s.hiddenRevealOrder.prefix(positions.count)))
+        }
+        let partial = s.hiddenShown
+        for position in shown.last! {
+            let index = s.board.hidden.index(s.board.hidden.startIndex, offsetBy: position)
+            #expect(partial[index] == s.board.hidden[index])
+        }
+        let (a, b) = ends(s, s.board.placements.count - 1)
+        s.select(from: a, to: b)
+        #expect(s.hiddenState == .revealed && s.hiddenShown == s.board.hidden)
+    }
+
+    /// Games saved before 1.1 (a flat 100 for the guess, no stored value) still decode.
+    @Test func oldGuessedGamesKeepTheirPoints() throws {
+        var s = session()
+        s.guess(s.board.hidden)
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(s)) as! [String: Any]
+        json.removeValue(forKey: "hiddenGuessedPoints")
+        let old = try JSONDecoder().decode(GameSession.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(old.hiddenGuessedPoints == nil && old.hiddenPoints == 100)
     }
 
     /// "In the Red": a hint costs one letter (10) in a game started with `.cheapHints`; the

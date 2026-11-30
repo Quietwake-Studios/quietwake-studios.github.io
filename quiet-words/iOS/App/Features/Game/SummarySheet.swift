@@ -88,7 +88,7 @@ struct SummarySheet: View {
             row("Time", Duration.seconds(session.elapsedSeconds).formatted(.time(pattern: .minuteSecond)))
             row("Time bonus", "+\(session.timeBonus ?? 0)")
             row("Hidden word", session.hiddenState == .guessed
-                ? String(localized: "guessed early · +\(session.scoring.hiddenGuessed)")
+                ? String(localized: "guessed early · +\(session.hiddenPoints)")
                 : String(localized: "revealed · +\(session.scoring.hiddenRevealed)"))
             if session.hintsUsed > 0 { row("Hints", "\(session.hintsUsed) · −\(session.hintCost)") }
             if let theme, let album {

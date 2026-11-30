@@ -64,8 +64,29 @@ final class GameplayUITests: XCTestCase {
         field.typeText(String(repeating: "Z", count: answer.count))
         sleep(1)
         field.typeText(answer)
-        XCTAssertTrue(app.buttons["guess"].waitForExistence(timeout: 3))
-        XCTAssertFalse(app.buttons["guess"].isEnabled)
+        // Guessed: the button leaves the hidden word's card (1.1).
+        XCTAssertTrue(app.buttons["guess"].waitForNonExistence(timeout: 5))
+    }
+
+    /// 1.1: letters already shown (one every 3 words) come pre-filled and fixed in the guess
+    /// sheet; the player types only the missing ones.
+    func testGuessPrefillsShownLetters() throws {
+        let app = launch(["-startGame", "-seedKey", "ui-guess", "-level", "gentle", "-words", "es", "-found", "6"])
+        let hidden = app.descendants(matching: .any)["hiddenWord"]
+        XCTAssertTrue(hidden.waitForExistence(timeout: 10))
+        let answer = Array(hidden.value as? String ?? "")
+        XCTAssertFalse(answer.isEmpty)
+        app.buttons["guess"].tap()
+        let field = app.textFields["guessField"]
+        XCTAssertTrue(field.waitForExistence(timeout: 3))
+        // "_ I _ E …": two letters shown after 6 words.
+        let slots = (field.value as? String ?? "").split(separator: " ").map(String.init)
+        XCTAssertEqual(slots.count, answer.count)
+        XCTAssertEqual(slots.filter { $0 != "_" }.count, 2)
+        for (i, slot) in slots.enumerated() where slot != "_" { XCTAssertEqual(slot, String(answer[i])) }
+        let missing = slots.indices.filter { slots[$0] == "_" }.map { String(answer[$0]) }.joined()
+        field.typeText(missing)
+        XCTAssertTrue(app.buttons["guess"].waitForNonExistence(timeout: 5))
     }
 
     /// A word in the summary opens the system dictionary (forced on: the simulator has none).
@@ -225,5 +246,71 @@ final class GameplayUITests: XCTestCase {
     private func saveShot(_ app: XCUIApplication, _ name: String) {
         guard let dir = ProcessInfo.processInfo.environment["SHOTS_DIR"], !dir.isEmpty else { return }
         try? app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name).png"))
+    }
+
+    /// 1.1: "Play" on Home goes straight into today's daily (not the calendar).
+    func testPlayFromHomeOpensTodaysGame() throws {
+        let app = launch(["-words", "en", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"])
+        let play = app.buttons["homePlay"]
+        XCTAssertTrue(play.waitForExistence(timeout: 10))
+        XCTAssertEqual(play.label, "Play")
+        play.tap()
+        XCTAssertTrue(app.staticTexts["score"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Daily'")).firstMatch.exists)
+        XCTAssertFalse(app.buttons["Previous month"].exists)
+    }
+
+    /// 1.1: today's daily done in this language: the card says "See calendar" and opens the
+    /// Daily Challenge.
+    func testSeeCalendarWhenTodayIsDone() throws {
+        let app = launch(["-demo", "-completeToday", "-words", "en", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"])
+        let play = app.buttons["homePlay"]
+        XCTAssertTrue(play.waitForExistence(timeout: 10))
+        XCTAssertEqual(play.label, "See calendar")
+        play.tap()
+        XCTAssertTrue(app.buttons["Previous month"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["playToday"].exists)
+    }
+
+    /// 1.1: Today · Best · Streak (Best is any free-play level; "Best · Hard" is gone).
+    func testLeaderboardsTabs() throws {
+        let app = launch(["-open", "leaderboards", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"])
+        for tab in ["Today", "Best", "Streak"] {
+            XCTAssertTrue(app.buttons[tab].waitForExistence(timeout: 5), tab)
+        }
+        XCTAssertFalse(app.buttons["Best · Hard"].exists)
+        app.buttons["Best"].tap()
+        XCTAssertTrue(app.buttons["English"].exists)
+    }
+
+    /// 1.1: Very Hard (14×14) draws its letters at about Hard's size: smaller cells, less gap
+    /// (`BoardView.letterRatio`: 0.5 of the cell on 12×12, 0.583 on 14×14). Prints the sizes.
+    func testVeryHardLetterSize() throws {
+        func letter(_ level: String, side: Int) -> Double {
+            let app = launch(["-startGame", "-seedKey", "ui-size", "-level", level, "-words", "en"])
+            let first = app.descendants(matching: .any)["cell-0"]
+            XCTAssertTrue(first.waitForExistence(timeout: 15))
+            // The cell's pitch: distance between the centers of two neighbouring letters.
+            let width = Double(app.descendants(matching: .any)["cell-1"].frame.midX - first.frame.midX)
+            let size = width * (side > 12 ? 0.5 * 7 / 6 : 0.5)
+            print("Letters \(level): cell \(String(format: "%.1f", width)) pt, letter \(String(format: "%.1f", size)) pt")
+            app.terminate()
+            return size
+        }
+        let hard = letter("hard", side: 12)
+        let veryHard = letter("veryHard", side: 14)
+        XCTAssertGreaterThan(veryHard, hard * 0.95)
+    }
+
+    /// Review capture (1.1): the game in landscape, only with `TEST_RUNNER_SHOTS_DIR` set.
+    func testLandscapeGameShot() throws {
+        guard ProcessInfo.processInfo.environment["SHOTS_DIR"] != nil else { throw XCTSkip("captures only") }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let app = launch(["-startGame", "-seedKey", "shot-reveal", "-level", "hard", "-theme", "ocean", "-found", "7",
+                          "-demoClock", "222", "-words", "en", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"])
+        XCTAssertTrue(app.staticTexts["score"].waitForExistence(timeout: 15))
+        sleep(2)
+        saveShot(app, "landscape-game")
+        // Left in landscape on purpose: `xcrun simctl io … screenshot` can then capture it.
     }
 }

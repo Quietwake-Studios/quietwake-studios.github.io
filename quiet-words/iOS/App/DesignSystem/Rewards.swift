@@ -27,6 +27,7 @@ extension Marker: Reward {
         case .pencil: .firstPuzzle
         case .ink: .inPlainSight
         case .underline: .steadyHand
+        case .rainbow: .twoWeeks
         }
     }
 
@@ -36,6 +37,7 @@ extension Marker: Reward {
         case .pencil: "Pencil"
         case .ink: "Ink"
         case .underline: "Underline"
+        case .rainbow: "Rainbow"
         }
     }
 }
@@ -101,6 +103,7 @@ extension Achievement {
         case .themeComplete: "qw_theme_complete"
         case .inPlainSight: "qw_hidden_early"
         case .habit: "qw_daily_7"
+        case .twoWeeks: "qw_daily_14"
         case .consistency: "qw_daily_30"
         case .steadyHand: "qw_hard_fast"
         case .bilingual: "qw_bilingual"
@@ -117,6 +120,7 @@ extension Achievement {
         case .themeComplete: "Theme Complete"
         case .inPlainSight: "In Plain Sight"
         case .habit: "Habit"
+        case .twoWeeks: "Two Weeks"
         case .consistency: "Consistency"
         case .steadyHand: "Steady Hand"
         case .bilingual: "Bilingual"
@@ -133,6 +137,7 @@ extension Achievement {
         case .themeComplete: "Find every word of a theme in the album."
         case .inPlainSight: "Guess the hidden word before the end, without hints."
         case .habit: "Complete 7 daily challenges in a row."
+        case .twoWeeks: "Complete 14 daily challenges in a row."
         case .consistency: "Complete 30 daily challenges in a row."
         case .steadyHand: "Finish a Hard puzzle without hints in under 10 minutes."
         case .bilingual: "Complete the day's challenge in both languages."
@@ -149,6 +154,7 @@ extension Achievement {
         case .themeComplete: "rosette"
         case .inPlainSight: "eye"
         case .habit: "flame"
+        case .twoWeeks: "rainbow"
         case .consistency: "calendar"
         case .steadyHand: "clock"
         case .bilingual: "globe"
@@ -166,6 +172,7 @@ extension Achievement {
         case .themeComplete: "Serif letters"
         case .inPlainSight: "Ink marker"
         case .habit: "Indigo & peach theme"
+        case .twoWeeks: "Rainbow marker"
         case .consistency: "Sage & coral theme"
         case .steadyHand: "Underline marker"
         case .bilingual: nil

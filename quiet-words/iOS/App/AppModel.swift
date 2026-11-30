@@ -14,16 +14,17 @@ enum GameKind: Equatable {
 }
 
 /// Leaderboards: one daily per language (comparing times across lists isn't fair), the best
-/// Hard score per language, and one streak.
+/// free-play score per language (any level, 1.1; before, Hard only: `qw_best_hard_*`, retired)
+/// and one streak.
 enum Leaderboard: String, CaseIterable {
     case dailyEN = "qw_daily_en"
     case dailyES = "qw_daily_es"
-    case bestHardEN = "qw_best_hard_en"
-    case bestHardES = "qw_best_hard_es"
+    case bestEN = "qw_best_en"
+    case bestES = "qw_best_es"
     case longestStreak = "qw_longest_streak"
 
     static func daily(_ language: WordLanguage) -> Leaderboard { language == .en ? .dailyEN : .dailyES }
-    static func bestHard(_ language: WordLanguage) -> Leaderboard { language == .en ? .bestHardEN : .bestHardES }
+    static func best(_ language: WordLanguage) -> Leaderboard { language == .en ? .bestEN : .bestES }
 }
 
 /// Progress, album and daily results shared across the player's devices (Game Center saved game).
@@ -105,6 +106,9 @@ final class AppModel {
         }
         #endif
         freeInProgress = persistence.loadGame(.free).flatMap { $0.isWon ? nil : $0 }
+        // Achievements added later (Two Weeks, 1.1) or reached on another device: unlocked now,
+        // with their banner once and the Game Center report when signed in.
+        unlockReached()
         if let oldest = DailyKey.dayKey(todayKey, addingDays: -DailyKey.replayWindow) {
             persistence.deleteDailyGames(before: oldest)
         }
@@ -148,6 +152,15 @@ final class AppModel {
         }
     }
 
+    /// Counted achievements already reached (see `PlayerProgress.unlockReached`). The banner
+    /// shows once, on the next game screen; `pushToGameCenter` reports them.
+    func unlockReached() {
+        let unlocked = profile.progress.unlockReached()
+        guard !unlocked.isEmpty else { return }
+        persistence.saveProfile(profile)
+        pendingUnlocks += unlocked
+    }
+
     func dismissUnlock(_ achievement: Achievement) {
         pendingUnlocks.removeAll { $0 == achievement }
     }
@@ -175,6 +188,7 @@ final class AppModel {
             } else if let remote = await gameCenter.fetchSnapshot(Snapshot.self, merge: { $0.merged(with: $1) }) {
                 profile = profile.merged(with: remote.profile)
                 persistence.saveProfile(profile)
+                unlockReached()
                 persistence.mergeDailies(remote.dailies)
             }
             await pushToGameCenter()
@@ -184,8 +198,8 @@ final class AppModel {
     private func pushToGameCenter() async {
         await gameCenter.report(achievementPercentages)
         for language in WordLanguage.allCases {
-            let best = progress.bestScore(.hard, language)
-            if best > 0 { await gameCenter.submit(best, to: Leaderboard.bestHard(language).rawValue) }
+            let best = progress.bestFreeScore(language)
+            if best > 0 { await gameCenter.submit(best, to: Leaderboard.best(language).rawValue) }
             // Today's best in each language, after every attempt: the board keeps the most
             // recent score, so sending the best keeps the best there; the time breaks ties.
             if let today = persistence.record(DailyID(todayKey, language)), today.isCompleted {
@@ -238,12 +252,15 @@ final class AppModel {
         guard !themes.isEmpty else { return }
         let id = themeID ?? themes[Int.random(in: 0..<themes.count)].id
         if themeID != nil { UserDefaults.standard.set(id, forKey: PreferenceKey.lastTheme) }
-        guard let words = library.theme(id)?.words(language) else { return }
+        guard let theme = library.theme(id), let words = theme.words(language) else { return }
         isPreparing = true
         let key = "free-\(UInt64.random(in: .min ... .max))"
         let blocklist = library.blocklist[language] ?? []
+        // Words already in the album come up less (weight 1 against 4; free play only).
+        let known = profile.album.found(theme, language)
         let board = await Task.detached(priority: .userInitiated) {
-            Generator.board(key: key, pool: words.all, hidden: words.hidden, language: language, level: level, blocklist: blocklist)
+            Generator.board(key: key, pool: words.all, hidden: words.hidden, language: language, level: level,
+                            blocklist: blocklist, known: known)
         }.value
         isPreparing = false
         guard let board else { return }

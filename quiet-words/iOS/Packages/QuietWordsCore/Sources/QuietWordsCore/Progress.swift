@@ -11,6 +11,8 @@ public enum Achievement: String, CaseIterable, Codable, Sendable {
     case inPlainSight
     /// 7-day daily streak.
     case habit
+    /// 14-day daily streak (1.1, 2026-11-29): the Rainbow marker.
+    case twoWeeks
     /// 30-day daily streak.
     case consistency
     /// Finish a Hard puzzle without hints in under 10 minutes.
@@ -27,6 +29,7 @@ public enum Achievement: String, CaseIterable, Codable, Sendable {
         case .words1000: 1_000
         case .words10000: 10_000
         case .habit: 7
+        case .twoWeeks: 14
         case .consistency: 30
         default: 1
         }
@@ -79,6 +82,11 @@ public struct PlayerProgress: Codable, Hashable, Sendable {
 
     public func bestScore(_ level: Level, _ language: WordLanguage) -> Int { bestScores[Self.key(level, language)] ?? 0 }
 
+    /// Best free-play score in a language, any level (the `qw_best_*` boards, 1.1).
+    public func bestFreeScore(_ language: WordLanguage) -> Int {
+        Level.allCases.map { bestScore($0, language) }.max() ?? 0
+    }
+
     /// Applies an event and returns achievements unlocked by it.
     public mutating func record(_ event: ProgressEvent) -> [Achievement] {
         var hits: [Achievement] = []
@@ -113,6 +121,14 @@ public struct PlayerProgress: Codable, Hashable, Sendable {
         return unlock(hits)
     }
 
+    /// Counted achievements (words, streaks) already reached but not unlocked: a new one for
+    /// players past it (Two Weeks, 1.1, from the best streak, not just the current one), or a
+    /// longer streak merged from another device. The app calls it at launch and after a merge;
+    /// returns the newly unlocked ones (banner and Game Center report).
+    public mutating func unlockReached() -> [Achievement] {
+        unlock(Achievement.allCases.filter { $0.target > 1 && count(for: $0) >= $0.target })
+    }
+
     /// Combines progress from two devices: every counter keeps its highest value and
     /// achievements are the union, so nothing earned is ever lost.
     public func merged(with other: PlayerProgress) -> PlayerProgress {
@@ -137,7 +153,7 @@ public struct PlayerProgress: Codable, Hashable, Sendable {
     private func count(for achievement: Achievement) -> Int {
         switch achievement {
         case .words100, .words1000, .words10000: wordsFound
-        case .habit, .consistency: bestStreak
+        case .habit, .twoWeeks, .consistency: bestStreak
         default: 0
         }
     }

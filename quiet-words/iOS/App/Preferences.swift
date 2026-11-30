@@ -71,6 +71,7 @@ extension Level {
         case .gentle: "Gentle"
         case .medium: "Medium"
         case .hard: "Hard"
+        case .veryHard: "Very Hard"
         }
     }
 
@@ -80,6 +81,7 @@ extension Level {
         case .gentle: "Gentle"
         case .medium: "Medium"
         case .hard: "Hard"
+        case .veryHard: "Very Hard"
         }
     }
 
