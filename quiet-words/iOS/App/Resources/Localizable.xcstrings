@@ -172,13 +172,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld letter · hint −%lld"
+                  "value": "%1$lld letter · hint −%2$lld"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld letters · hint −%lld"
+                  "value": "%1$lld letters · hint −%2$lld"
                 }
               }
             }

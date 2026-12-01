@@ -299,9 +299,9 @@ KIT = {
 # Plurals: key → (en one, en other, es one, es other).
 PLURALS = {
     "%lld friends already played; %@ leads with %@.": ("%lld friend already played; %@ leads with %@.", "%lld friends already played; %@ leads with %@.", "%1$lld amigo ya jugó; %2$@ va primero con %3$@.", "%1$lld amigos ya jugaron; %2$@ va primero con %3$@."),
-    "%lld letters · guess it now for +%lld · hint −%lld": ("%lld letter · guess it now for +%lld · hint −%lld", "%lld letters · guess it now for +%lld · hint −%lld", "%1$lld letra · adivínala ahora por +%2$lld · pista −%3$lld", "%1$lld letras · adivínala ahora por +%2$lld · pista −%3$lld"),
-    "%lld letters · hint −%lld": ("%lld letter · hint −%lld", "%lld letters · hint −%lld", "%1$lld letra · pista −%2$lld", "%1$lld letras · pista −%2$lld"),
-    "%lld letters · guess it now for +%lld": ("%lld letter · guess it now for +%lld", "%lld letters · guess it now for +%lld", "%1$lld letra · adivínala ahora por +%2$lld", "%1$lld letras · adivínala ahora por +%2$lld"),
+    "%lld letters · guess it now for +%lld · hint −%lld": ("%1$lld letter · guess it now for +%2$lld · hint −%3$lld", "%1$lld letters · guess it now for +%2$lld · hint −%3$lld", "%1$lld letra · adivínala ahora por +%2$lld · pista −%3$lld", "%1$lld letras · adivínala ahora por +%2$lld · pista −%3$lld"),
+    "%lld letters · hint −%lld": ("%1$lld letter · hint −%2$lld", "%1$lld letters · hint −%2$lld", "%1$lld letra · pista −%2$lld", "%1$lld letras · pista −%2$lld"),
+    "%lld letters · guess it now for +%lld": ("%1$lld letter · guess it now for +%2$lld", "%1$lld letters · guess it now for +%2$lld", "%1$lld letra · adivínala ahora por +%2$lld", "%1$lld letras · adivínala ahora por +%2$lld"),
     "%lld letters · a new one every 3 words": ("%lld letter · a new one every 3 words", "%lld letters · a new one every 3 words", "%lld letra · una nueva cada 3 palabras", "%lld letras · una nueva cada 3 palabras"),
     "%lld letters · the leftover ones": ("%lld letter · the leftover one", "%lld letters · the leftover ones", "%lld letra · la que sobra", "%lld letras · las que sobran"),
     "%lld-day streak": ("%lld-day streak", "%lld-day streak", "Racha de %lld día", "Racha de %lld días"),

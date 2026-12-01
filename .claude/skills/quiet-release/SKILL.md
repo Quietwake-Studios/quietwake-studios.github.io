@@ -17,7 +17,7 @@ Cada app documenta sus comandos exactos en su CLAUDE.md ("Comandos" y "Publicaci
 ## Build a TestFlight
 
 1. Versión: si la versión actual está en revisión o publicada, subir la siguiente (`MARKETING_VERSION` 1.0 → 1.1); el build (`CURRENT_PROJECT_VERSION`) siempre sube y nunca se repite. Cambiarlos en `project.yml`, `xcodegen generate`, commit "Quiet <App>: <versión> build <n>" y push (el usuario lo pide al pedir el build).
-2. Archivar desde una copia limpia de `main`: `git worktree add --detach <scratch>/<app>-release origin/main`, copiar `Config/Local.xcconfig`, `xcodegen generate`, `xcodebuild archive -configuration Release -destination 'generic/platform=iOS' -allowProvisioningUpdates`.
+2. Antes de archivar: `quiet-numbers/iOS/scripts/check-release-binary.sh quiet-<app>/iOS` (0 ganchos de prueba en el Release). Archivar desde una copia limpia de `main`: `git worktree add --detach <scratch>/<app>-release origin/main`, copiar `Config/Local.xcconfig`, `xcodegen generate`, `xcodebuild archive -configuration Release -destination 'generic/platform=iOS' -allowProvisioningUpdates`.
 3. `xcodebuild -exportArchive` con el `scripts/ExportOptions.plist` de la app (`method app-store-connect`, `destination upload`, firma automática; `quiet-words/iOS/scripts/ExportOptions.plist` sirve para cualquiera). Si el iPhone del usuario está bloqueado, solo afecta la instalación local, no la subida.
 4. Borrar la copia (`git worktree remove --force`). No quedarse esperando el procesamiento salvo que el usuario lo pida: tarda.
 5. Una versión nueva en la beta externa pasa por revisión de Apple; agregar el build al grupo externo solo si el usuario lo pide.
@@ -65,6 +65,7 @@ Toda versión que se envía a revisión lleva en App Review Information › Note
 
 Revisado contra https://github.com/mjmirza/app-store-compliance el 2026-11-18; volver a mirarlo de vez en cuando por cambios de reglas.
 
+- **Binario sin ganchos de prueba (guía 5.6):** `quiet-numbers/iOS/scripts/check-release-binary.sh quiet-<app>/iOS` antes de cada archivo; 0 resultados. Apple rechazó Quiet Words 1.1 (2026-12-01) por "funciones ocultas" al ver en el Release cadenas como `-demo` o `-uiTesting`. Todo gancho va en `#if DEBUG` con su camino completo (skill `quiet-project-structure`).
 - **Imágenes de la ficha (guía 2.3.14):** headers e imágenes de búsqueda hablan del juego o de la marca; nada de precios, "gratis", "nada que vender", "sin trampa", rankings ni frases que no se puedan comprobar.
 - **Cuestionario de edad:** respondido con la pregunta de redes sociales ("no"; solo "competencia" en sí, por Game Center). Sin eso, la versión nueva se traba.
 - **Estado de comerciante de la UE (DSA):** declarado en App Store Connect › Business (hecho: no comerciante). Igual en Google Play.

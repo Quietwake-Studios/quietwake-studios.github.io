@@ -66,6 +66,7 @@ quiet-<app>/                 (decisión 2026-11-13: cada plataforma en su carpet
 ## Pruebas
 
 - Core: `swift test` en el paquete. App: `xcodebuild test` en un solo simulador ("iPhone 17"), apagarlo después por udid (`xcrun simctl shutdown <udid>`, nunca `shutdown all`, puede haber otra sesión usando simuladores).
+- **Ganchos de prueba solo en DEBUG (App Review 5.6, Quiet Words 1.1 rechazada el 2026-12-01):** todo lo que mira argumentos de lanzamiento, el entorno o si es una prueba (`ProcessInfo.processInfo.arguments`/`environment`, `-demo`, `-uiTesting`, datos de demo, marcas de accesibilidad para los UI tests) va **con todo su camino** dentro de `#if DEBUG … #endif`, también en QuietKit (por ejemplo `StoreReview`: en Release siempre cuenta). El Release se comporta igual con cualquier argumento o entorno; nada de detectar pruebas, simulador o revisión en Release. Antes de cada archivo, `quiet-numbers/iOS/scripts/check-release-binary.sh quiet-<app>/iOS` compila en Release (dispositivo iOS genérico, sin firma) y busca en el binario los argumentos de la familia y cada literal `"-flag"` de `App/`: tiene que dar 0. Evitar también nombres que se lean como ganchos (una ruta se llamaba `albumTheme`, igual que el argumento `-albumTheme`).
 - Argumentos DEBUG comunes: `-startGame`, `-seedKey`, `-uiTesting`, `-resetStore`, `-unlockAll`, `-demo`, `-slowEffects`. Documentarlos en el CLAUDE.md de la app.
 - Test obligatorio: la misma fecha produce el mismo reto en todos los dispositivos (valores de referencia fijos).
 

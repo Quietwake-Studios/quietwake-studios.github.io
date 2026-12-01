@@ -36,7 +36,7 @@ struct WordLanguageSheet: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .background(theme.surface)
-        .accessibilityIdentifier("wordLanguageSheet")
+        .accessibilityIdentifier("wordLanguagePicker")
     }
 
     /// Writes only on a change, with the pill's tick.

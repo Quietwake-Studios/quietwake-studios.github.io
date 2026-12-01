@@ -12,8 +12,8 @@ import SwiftUI
 /// - `RateAppRow` in Settings opens the App Store's "Write a Review" page.
 ///
 /// The count and the "asked" flag live in UserDefaults under `storeReview.*`; "Reset
-/// progress" doesn't clear them. Off with the debug launches (`-uiTesting`, `-startGame`,
-/// `-demo`), so tests and screenshots never see the system dialog.
+/// progress" doesn't clear them. In DEBUG builds only, off with the debug launches
+/// (`-uiTesting`, `-startGame`, `-demo`), so tests and screenshots never see the system dialog.
 @MainActor
 public final class StoreReview {
     public let appStoreID: String
@@ -26,8 +26,13 @@ public final class StoreReview {
     public init(appStoreID: String, defaults: UserDefaults = .standard, isEnabled: Bool? = nil) {
         self.appStoreID = appStoreID
         self.defaults = defaults
+        #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
         self.isEnabled = isEnabled ?? !["-uiTesting", "-startGame", "-demo"].contains(where: arguments.contains)
+        #else
+        // Release never looks at launch arguments (App Review 5.6): it always counts.
+        self.isEnabled = isEnabled ?? true
+        #endif
     }
 
     /// The App Store page to write a review.

@@ -14,7 +14,7 @@ struct HomeView: View {
         /// Collection on its Achievements tab (DEBUG `-open achievements`).
         case achievements
         /// One theme's album (DEBUG `-albumTheme <id>`).
-        case albumTheme(String)
+        case themeAlbum(String)
         case settings
         case leaderboards
         case tutorial
@@ -114,7 +114,7 @@ struct HomeView: View {
                     CollectionView(startsOn: .album)
                 case .achievements:
                     CollectionView(startsOn: .achievements)
-                case .albumTheme(let id):
+                case .themeAlbum(let id):
                     AlbumThemeView(themeID: id, language: app.wordLanguage)
                 case .settings:
                     SettingsView { path.append(.tutorial) }
@@ -267,7 +267,7 @@ struct HomeView: View {
             if let route = routes[name] { return path = [route] }
         }
         if let id = value(after: "-albumTheme"), app.library.theme(id) != nil, path.isEmpty {
-            return path = [.collection, .albumTheme(id)]
+            return path = [.collection, .themeAlbum(id)]
         }
         guard arguments.contains("-startGame"), path.isEmpty else { return }
         let level = value(after: "-level").flatMap(Level.init) ?? .medium
