@@ -187,7 +187,7 @@ Mazos (2026-10-27, tras la primera revisión: Contorno y New York se parecían d
 | `qs_no_undo` | Sin vuelta atrás / No Going Back | Ganar sin deshacer | Reverso Coral |
 | `qs_no_hints` | A pulso / Steady Hand | Ganar sin pistas | Tablero Salvia y arena |
 | `qs_one_pass` | Una sola vuelta / One Pass | Ganar sin reciclar el mazo | Mazo Clásico |
-| `qs_ten_wins` | Diez victorias / Ten Wins | Ganar 10 partidas | Tablero Salvia y coral |
+| `qs_ten_wins` | Diez victorias / Ten Wins | Ganar 10 partidas | Tablero Pizarra y rosa (antes Salvia y coral; cambio 2026-12-04) |
 | `qs_consistency` | Constancia / Consistency | Racha de 7 retos | Tablero Índigo y durazno |
 | `qs_habit` | Hábito / Habit | Racha de 30 retos | Mazo Ilustrado |
 | `qs_ladder` | Escalera / Ladder | Tener una columna del Rey al As en el tableau | Reverso Lino |

@@ -251,7 +251,7 @@ private struct UnlockBanner: View {
             Image(systemName: achievement.systemImage)
                 .foregroundStyle(theme.onPrimary)
                 .frame(width: 36, height: 36)
-                .background(theme.primary, in: Circle())
+                .background(theme.primaryFill, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Achievement unlocked")

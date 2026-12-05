@@ -363,7 +363,7 @@ private struct BarButton: View {
                     .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(isOn ? theme.onPrimary : theme.ink)
                     .frame(width: 52, height: 52)
-                    .background { SurfaceShape(shape: Circle(), fill: isOn ? theme.primary : nil) }
+                    .background { SurfaceShape(shape: Circle(), fill: isOn ? theme.primaryFill : nil) }
                 Text(title)
                     .font(.caption.weight(.bold))
                     .foregroundStyle(theme.muted)
@@ -435,7 +435,7 @@ struct WinSheet: View {
                                 .font(.subheadline)
                                 .foregroundStyle(theme.onPrimary)
                                 .frame(width: 36, height: 36)
-                                .background(theme.primary, in: Circle())
+                                .background(theme.primaryFill, in: Circle())
                                 .overlay { Circle().stroke(theme.surface, lineWidth: 2) }
                         }
                     }

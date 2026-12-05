@@ -12,7 +12,7 @@ Ninguno se puede ganar más de una vez. Cada uno lleva una imagen de 1024×1024 
 | `qs_no_undo` | `noUndo` | 30 | No | No Going Back / Sin vuelta atrás | Win without undo. / Gana sin deshacer. | You won without a single undo. / Ganaste sin deshacer ni una vez. | Reverso Coral |
 | `qs_no_hints` | `noHints` | 40 | No | Steady Hand / A pulso | Win without hints. / Gana sin pistas. | You won without a single hint. / Ganaste sin usar ni una pista. | Tablero Salvia y arena |
 | `qs_one_pass` | `onePass` | 50 | No | One Pass / Una sola vuelta | Win without recycling the stock. / Gana sin reciclar el mazo. | You won going through the stock only once. / Ganaste recorriendo el mazo una sola vez. | Mazo Clásico |
-| `qs_ten_wins` | `tenWins` | 40 | No | Ten Wins / Diez victorias | Win 10 games. / Gana 10 partidas. | You won 10 games. / Ganaste 10 partidas. | Tablero Salvia y coral |
+| `qs_ten_wins` | `tenWins` | 40 | No | Ten Wins / Diez victorias | Win 10 games. / Gana 10 partidas. | You won 10 games. / Ganaste 10 partidas. | Tablero Pizarra y rosa |
 | `qs_consistency` | `consistency` | 80 | No | Consistency / Constancia | Complete 7 daily challenges in a row. / Completa 7 retos diarios seguidos. | You completed 7 daily challenges in a row. / Completaste 7 retos diarios seguidos. | Tablero Índigo y durazno |
 | `qs_habit` | `habit` | 100 | No | Habit / Hábito | Complete 30 daily challenges in a row. / Completa 30 retos diarios seguidos. | You completed 30 daily challenges in a row. / Completaste 30 retos diarios seguidos. | Mazo Ilustrado |
 | `qs_ladder` | `ladder` | 60 | No | Ladder / Escalera | Build a column from king to ace. / Arma una columna del rey al as. | You built a column from king to ace. / Armaste una columna del rey al as. | Reverso Lino |

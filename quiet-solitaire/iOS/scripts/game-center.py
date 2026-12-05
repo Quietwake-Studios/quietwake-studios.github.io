@@ -40,7 +40,7 @@ ACHIEVEMENTS = [
     ("tenWins", 40, False, ("Ten Wins", "Diez victorias"),
      ("Win 10 games.", "Gana 10 partidas."),
      ("You won 10 games.", "Ganaste 10 partidas."),
-     ("Sage & Coral board", "Tablero Salvia y coral")),
+     ("Slate & Rose board", "Tablero Pizarra y rosa")),
     ("consistency", 80, False, ("Consistency", "Constancia"),
      ("Complete 7 daily challenges in a row.", "Completa 7 retos diarios seguidos."),
      ("You completed 7 daily challenges in a row.", "Completaste 7 retos diarios seguidos."),

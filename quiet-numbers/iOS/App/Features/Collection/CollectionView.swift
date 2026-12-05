@@ -176,7 +176,7 @@ private struct ThemePreview: View {
     private func half(_ mode: KeyPath<(light: String, dark: String), String>) -> some View {
         let color = { (role: Palette.Role) in Color(hex: palette.hex(role)[keyPath: mode]) }
         return HStack(spacing: 3) {
-            Circle().fill(color(.primary)).frame(width: 12, height: 12)
+            Circle().fill(color(.primaryFill)).frame(width: 12, height: 12)
             Circle().fill(color(.accent)).frame(width: 12, height: 12)
         }
         .frame(width: 38, height: 30)

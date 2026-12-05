@@ -105,7 +105,7 @@ final class GameplayUITests: XCTestCase {
         let ten = app.descendants(matching: .any)["achievement-tenWins"].firstMatch
         for _ in 0..<4 where !ten.isHittable { app.swipeUp() }
         XCTAssertTrue(ten.label.contains("0 of 10 wins"), ten.label)
-        XCTAssertTrue(ten.label.contains("Sage & Coral board"), ten.label)
+        XCTAssertTrue(ten.label.contains("Slate & Rose board"), ten.label)
         let red = app.descendants(matching: .any)["achievement-inTheRed"].firstMatch
         for _ in 0..<6 where !red.isHittable { app.swipeUp() }
         XCTAssertTrue(red.label.contains("Hidden achievement"), red.label)

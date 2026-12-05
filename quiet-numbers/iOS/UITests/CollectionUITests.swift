@@ -9,10 +9,10 @@ final class CollectionUITests: XCTestCase {
         app.launch()
 
         app.buttons["Collection"].tap()
-        app.buttons["Sage & Coral"].tap()
+        app.buttons["Slate & Rose"].tap()
         app.buttons["Circle"].tap()
         app.buttons["New York"].tap()
-        XCTAssertTrue(app.buttons["Sage & Coral"].isSelected)
+        XCTAssertTrue(app.buttons["Slate & Rose"].isSelected)
         snapshot(app, "collection")
 
         app.buttons["back"].tap()

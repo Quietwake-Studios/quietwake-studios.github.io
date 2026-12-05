@@ -88,7 +88,7 @@ struct HiddenSlots: View {
     private func background(filled: Bool) -> Color {
         switch state {
         case .guessed: theme.accent
-        case .revealed: theme.primary
+        case .revealed: theme.primaryFill
         case .wrong: theme.accent.opacity(0.1)
         default: filled ? theme.surface : theme.surface2
         }

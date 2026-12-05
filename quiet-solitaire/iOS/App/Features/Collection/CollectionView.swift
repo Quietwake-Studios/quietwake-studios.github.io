@@ -229,7 +229,7 @@ private struct ThemePreview: View {
     private func half(_ mode: KeyPath<(light: String, dark: String), String>) -> some View {
         let color = { (role: Palette.Role) in Color.hex(palette.hex(role)[keyPath: mode]) }
         return HStack(spacing: 3) {
-            Circle().fill(color(.primary)).frame(width: 11, height: 11)
+            Circle().fill(color(.primaryFill)).frame(width: 11, height: 11)
             Circle().fill(color(.accent)).frame(width: 11, height: 11)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -304,7 +304,7 @@ private struct AchievementRow: View {
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(isEarned ? theme.onPrimary : theme.muted)
                 .frame(width: 42, height: 42)
-                .background(isEarned ? theme.primary : theme.surface2, in: Circle())
+                .background(isEarned ? theme.primaryFill : theme.surface2, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(secret ? "Hidden achievement" : achievement.title)

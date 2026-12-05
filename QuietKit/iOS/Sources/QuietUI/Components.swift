@@ -4,7 +4,7 @@ import UIKit
 
 // MARK: Buttons
 
-/// Full-width capsule, 56 pt. Prominent: `primary` with `onPrimary` text;
+/// Full-width capsule, 56 pt. Prominent: `primaryFill` with `onPrimary` text;
 /// otherwise `surface2` with `primary` text.
 public struct CapsuleButtonStyle: ButtonStyle {
     var isProminent = true
@@ -17,7 +17,7 @@ public struct CapsuleButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View {
         CapsuleButton(
             configuration: configuration,
-            fill: isProminent ? theme.primary : theme.surface2,
+            fill: isProminent ? theme.primaryFill : theme.surface2,
             text: isProminent ? theme.onPrimary : theme.primary
         )
         .opacity(isEnabled ? 1 : 0.4)

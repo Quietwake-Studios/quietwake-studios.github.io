@@ -17,9 +17,12 @@ public struct Theme: Sendable {
     public let ink: Color
     /// Secondary text.
     public let muted: Color
-    /// Main buttons, selection, bar icons.
+    /// Text, icons, rings and tints in the main color (bar icons, selection outlines, links).
     public let primary: Color
-    /// Text on `primary`.
+    /// Solid fills in the main color with `onPrimary` on top: the daily card, prominent
+    /// buttons, icon tiles, selected chips. Equal to `primary` except in Slate & rose.
+    public let primaryFill: Color
+    /// Text on `primaryFill`.
     public let onPrimary: Color
     /// Streaks, praise, destructive rows.
     public let accent: Color
@@ -48,6 +51,7 @@ public struct Theme: Sendable {
         ink = color(.ink)
         muted = color(.muted)
         primary = color(.primary)
+        primaryFill = color(.primaryFill)
         onPrimary = color(.onPrimary)
         accent = color(.accent)
         ghost = color(.ghost)

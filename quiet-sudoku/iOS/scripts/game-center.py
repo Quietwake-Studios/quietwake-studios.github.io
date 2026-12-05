@@ -60,7 +60,7 @@ ACHIEVEMENTS = [
     ("nightOwl", 40, False, ("Night Owl", "Noctámbulo"),
      ("Solve a daily challenge between midnight and 4 a.m.", "Resuelve un reto diario entre la medianoche y las 4 a. m."),
      ("You solved a daily challenge in the small hours.", "Resolviste un reto diario de madrugada."),
-     ("Sage & Coral board", "Tablero Salvia y coral")),
+     ("Slate & Rose board", "Tablero Pizarra y rosa")),
     ("centennial", 100, False, ("Centennial", "Centenario"),
      ("Solve 100 sudokus.", "Resuelve 100 sudokus."),
      ("You solved 100 sudokus.", "Resolviste 100 sudokus."),

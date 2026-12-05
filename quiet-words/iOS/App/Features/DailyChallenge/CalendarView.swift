@@ -185,7 +185,7 @@ private struct DayCell: View {
                 .frame(width: circle, height: circle)
                 .background {
                     if isCompleted {
-                        Circle().fill(theme.primary)
+                        Circle().fill(theme.primaryFill)
                     } else if isLate {
                         Circle().fill(theme.primary.opacity(0.22))
                     }

@@ -178,7 +178,7 @@ Recompensas cosméticas: tableros (los temas de QuietKit), estilo de los número
 | `qsu_habit` | Hábito / Habit | Racha de 30 retos | Efecto de victoria: ola (las celdas se encienden en onda antes de los fuegos) |
 | `qsu_expert` | Experto / Expert | Resolver uno de nivel Experta (desde 2026-11-13 incluye la Difícil anterior; el texto sigue valiendo) | Números Pluma (Noteworthy, fuente del sistema) |
 | `qsu_quick` | Rápido / Quick | Resolver un Fácil en menos de 4 min (se mantiene con la escala de 2026-11-13: el Fácil nuevo es más rápido, pero 4 min sigue siendo un reto para quien aprende) | Resaltado suave (solo el número elegido, sin fila ni columna) |
-| `qsu_night_owl` | Noctámbulo / Night Owl | Resolver un reto entre 00:00 y 04:00 | Tablero Salvia y coral |
+| `qsu_night_owl` | Noctámbulo / Night Owl | Resolver un reto entre 00:00 y 04:00 | Tablero Pizarra y rosa (antes Salvia y coral; cambio 2026-12-04) |
 | `qsu_centennial` | Centenario / Centennial | Resolver 100 | Ícono dorado |
 | `qsu_in_the_red` | Números rojos / In the Red | Puntaje bajo cero (oculto) | Pistas a 3 solo en clásico, con interruptor "Pistas más baratas" (2026-11-10) |
 

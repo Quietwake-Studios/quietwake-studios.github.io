@@ -50,7 +50,7 @@ extension Achievement {
         case .habit: "Wave victory"
         case .expert: "Pen digits"
         case .quick: "Soft highlight"
-        case .nightOwl: "Sage & Coral board"
+        case .nightOwl: "Slate & Rose board"
         case .centennial: "Gold icon"
         case .inTheRed: "Cheaper hints in classic"
         }

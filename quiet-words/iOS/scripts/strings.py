@@ -35,6 +35,10 @@ ES = {
     "A word of the theme made of the letters no word uses. Get it now for +%lld.":
         "Una palabra del tema hecha con las letras que no usa ninguna palabra. Si la adivinas ahora, +%lld.",
     "About": "Acerca de",
+    "Pause": "Pausa",
+    "Paused": "En pausa",
+    "Resume": "Reanudar",
+    "More words below": "Hay más palabras abajo",
     "All your game progress is erased.": "Se borra todo el progreso de tu partida.",
     "Quiet Words doesn't collect any data. Your games, streaks and achievements stay on this device. If you sign in to Game Center, your scores and achievements are shared with Apple's Game Center and your progress is saved in your iCloud.":
         "Quiet Words no recolecta ningún dato. Tus partidas, rachas y logros se quedan en este dispositivo. Si inicias sesión en Game Center, tus puntajes y logros se comparten con Game Center de Apple y tu progreso se guarda en tu iCloud.",
@@ -181,8 +185,8 @@ ES = {
     "Revealed · +%lld": "Revelada · +%lld",
     "Rewards": "Recompensas",
     "Rounded": "Redonda",
-    "Sage & coral": "Salvia y coral",
-    "Sage & coral theme": "Tema Salvia y coral",
+    "Slate & rose": "Pizarra y rosa",
+    "Slate & rose theme": "Tema Pizarra y rosa",
     "Sage & sand": "Salvia y arena",
     "Sage & sand theme": "Tema Salvia y arena",
     "Score %lld": "Puntaje %lld",
@@ -323,6 +327,14 @@ def unit(value):
 
 
 def plural(one, other):
+    # Two or more %lld (count first, then points): the plural goes in a substitution on
+    # argument 1, so Xcode knows which number picks the form ("%#@count@ · hint −%2$lld").
+    if "%2$lld" in other and " · " in other:
+        (one_head, one_tail), (other_head, other_tail) = one.split(" · ", 1), other.split(" · ", 1)
+        assert one_tail == other_tail, (one, other)
+        return {"stringUnit": {"state": "translated", "value": "%#@count@ · " + other_tail},
+                "substitutions": {"count": {"argNum": 1, "formatSpecifier": "lld", "variations": {"plural": {
+                    "one": unit(one_head.replace("%1$lld", "%arg")), "other": unit(other_head.replace("%1$lld", "%arg"))}}}}}
     return {"variations": {"plural": {"one": unit(one), "other": unit(other)}}}
 
 

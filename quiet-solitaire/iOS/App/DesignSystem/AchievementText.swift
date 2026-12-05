@@ -47,7 +47,7 @@ extension Achievement {
         case .noUndo: "Coral card back"
         case .noHints: "Sage & Sand board"
         case .onePass: "Classic deck"
-        case .tenWins: "Sage & Coral board"
+        case .tenWins: "Slate & Rose board"
         case .consistency: "Indigo & Peach board"
         case .habit: "Illustrated deck"
         case .ladder: "Linen card back"

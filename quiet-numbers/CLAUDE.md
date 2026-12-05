@@ -186,7 +186,7 @@ Toda recompensa es cosmética y nunca altera la jugabilidad ni el layout del tab
 | Barrendero | Limpiar 100 filas en total | Efecto de limpieza: ola |
 | Etapa 5 | Llegar a la etapa 5 en una partida | Ficha: contorno |
 | Centenario | Completar 100 retos diarios | Ícono alternativo dorado |
-| Noctámbulo | Completar un reto entre 00:00 y 04:00 | Tema Salvia y coral |
+| Noctámbulo | Completar un reto entre 00:00 y 04:00 | Tema Pizarra y rosa (antes Salvia y coral; cambio 2026-12-04) |
 | Monótono | 10 parejas seguidas del mismo número | Pack de sonido: marimba |
 | Números rojos | Llevar el puntaje por debajo de cero | Easter egg oculto: pistas a 3 solo en clásico (desde el 2026-10-29 tampoco en días pasados; decisión 2026-10-26, opción B: el reto diario sigue a 10 para que su leaderboard sea parejo; `best_score` sí se beneficia, aceptado). Desde el 2026-11-10, ganado, aparece en Colección una sección "Pistas" con el interruptor "Pistas más baratas" (`@AppStorage("cheapHints")`, encendido por defecto, también para quien ya lo había ganado; `AppModel.classicScoring` lo respeta y aplica desde la siguiente partida; Restablecer progreso lo borra), igual que en Quiet Words. En la lista de logros de Colección, mientras no se gane, sale como "Logro oculto" ("Sigue jugando: aparece aquí cuando lo ganes.", con "?" en vez de la insignia; `Achievement.isHidden`); ganado, con su nombre y condición (2026-11-10, como Words y Solitaire). |
 

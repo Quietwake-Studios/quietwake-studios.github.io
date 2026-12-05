@@ -181,7 +181,7 @@ private struct ThemePreview: View {
             return Color(red: r, green: g, blue: b)
         }
         return ZStack(alignment: .leading) {
-            Circle().fill(color(.primary)).frame(width: 16, height: 16)
+            Circle().fill(color(.primaryFill)).frame(width: 16, height: 16)
             Circle().fill(color(.accent)).frame(width: 16, height: 16)
                 .overlay { Circle().stroke(color(.background), lineWidth: 1.5) }
                 .offset(x: 9)
@@ -259,7 +259,7 @@ private struct AchievementRow: View {
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(isEarned ? theme.onPrimary : theme.muted)
                 .frame(width: 42, height: 42)
-                .background(isEarned ? theme.primary : theme.surface2, in: Circle())
+                .background(isEarned ? theme.primaryFill : theme.surface2, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(secret ? "Hidden achievement" : achievement.title)

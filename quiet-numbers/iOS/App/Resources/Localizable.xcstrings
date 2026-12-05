@@ -1738,22 +1738,22 @@
     "SF Rounded": {
       "shouldTranslate": false
     },
-    "Sage & Coral": {
+    "Slate & Rose": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salvia y coral"
+            "value": "Pizarra y rosa"
           }
         }
       }
     },
-    "Sage & Coral theme": {
+    "Slate & Rose theme": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tema Salvia y coral"
+            "value": "Tema Pizarra y rosa"
           }
         }
       }

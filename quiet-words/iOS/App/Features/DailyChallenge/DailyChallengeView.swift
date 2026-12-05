@@ -84,7 +84,7 @@ struct DailyChallengeView: View {
             Button { play(today) } label: {
                 Text(playTitle(today))
                     .font(.headline)
-                    .foregroundStyle(theme.primary)
+                    .foregroundStyle(theme.primaryFill)
                     .frame(maxWidth: .infinity, minHeight: 46)
                     .background(theme.onPrimary, in: Capsule())
             }
@@ -103,7 +103,7 @@ struct DailyChallengeView: View {
         }
         .foregroundStyle(theme.onPrimary)
         .padding(18)
-        .background(theme.primary, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background(theme.primaryFill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     @ViewBuilder

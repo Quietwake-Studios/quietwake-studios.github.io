@@ -29,7 +29,7 @@ enum BoardChoice: String, Reward {
         case .tealCoral: "Teal & Coral"
         case .sageSand: "Sage & Sand"
         case .indigoPeach: "Indigo & Peach"
-        case .sageCoral: "Sage & Coral"
+        case .sageCoral: "Slate & Rose"
         case .highContrast: "High contrast"
         }
     }

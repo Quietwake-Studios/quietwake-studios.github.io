@@ -297,8 +297,8 @@ struct HomeView: View {
 }
 
 /// Today's challenge on Home: theme, level, the EN · ES pill (a check on a language done
-/// today) and Play, which opens the game itself; once today's is done in this language,
-/// "See calendar" (1.1).
+/// today), "See calendar" and Play, which opens the game itself; once today's is done in
+/// this language, only "See calendar" (1.1).
 private struct DailyCard: View {
     @Binding var language: WordLanguage
     let onPlay: () -> Void
@@ -306,6 +306,8 @@ private struct DailyCard: View {
 
     @Environment(AppModel.self) private var app
     @Environment(\.quietTheme) private var theme
+    /// The EN · ES pill's width: Play takes the same, aligned under it.
+    @State private var pillWidth: CGFloat = 100
 
     var body: some View {
         let today = app.todayKey
@@ -334,28 +336,62 @@ private struct DailyCard: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text("\(app.currentStreak)-day streak"))
                     LanguagePill(language: $language, done: done, onPrimary: true)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pillWidth = $0 }
                 }
             }
-            Button(action: done.contains(language) ? onCalendar : onPlay) {
-                Group {
-                    if app.isPreparing {
-                        ProgressView().tint(theme.primary)
-                    } else {
-                        Text(done.contains(language) ? "See calendar" : app.isInProgress(today, language) ? "Continue" : "Play")
-                    }
-                }
-                .font(.headline)
-                .foregroundStyle(theme.primary)
-                .frame(maxWidth: .infinity, minHeight: 46)
-                .background(theme.onPrimary, in: Capsule())
+            // Not done today in this language: "See calendar" (secondary, the rest of the
+            // row) and "Play" (primary, as wide as the EN · ES pill, right under it). Done:
+            // only "See calendar", the whole row (1.1, 2026-12-04).
+            HStack(spacing: 10) {
+                calendarButton
+                if !done.contains(language) { playButton }
             }
-            .buttonStyle(.plain)
-            .disabled(app.isPreparing)
-            .accessibilityIdentifier("homePlay")
         }
         .foregroundStyle(theme.onPrimary)
         .padding(18)
-        .background(theme.primary, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(theme.primaryFill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+
+    /// Secondary: the translucent track of the pill, text in `onPrimary`.
+    private var calendarButton: some View {
+        Button(action: onCalendar) {
+            Text("See calendar")
+                .font(.headline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .foregroundStyle(theme.onPrimary)
+                .frame(maxWidth: .infinity, minHeight: 46)
+                .background(theme.onPrimary.opacity(0.18), in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("homeCalendar")
+    }
+
+    /// Primary: filled in `onPrimary`, Play or Continue (a day left halfway).
+    private var playButton: some View {
+        let today = app.todayKey
+        return Button(action: onPlay) {
+            Group {
+                if app.isPreparing {
+                    ProgressView().tint(theme.primaryFill)
+                } else {
+                    Text(app.isInProgress(today, language) ? "Continue" : "Play")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
+            .font(.headline)
+            .foregroundStyle(theme.primaryFill)
+            .padding(.horizontal, 6)
+            .frame(width: pillWidth)
+            .frame(minHeight: 46)
+            .background(theme.onPrimary, in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(app.isPreparing)
+        .accessibilityIdentifier("homePlay")
     }
 
     private func status(_ done: Set<WordLanguage>) -> Text {
@@ -408,7 +444,7 @@ private struct UnlockBanner: View {
             Image(systemName: achievement.systemImage)
                 .foregroundStyle(theme.onPrimary)
                 .frame(width: 36, height: 36)
-                .background(theme.primary, in: Circle())
+                .background(theme.primaryFill, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Achievement unlocked").font(.caption).foregroundStyle(theme.muted)

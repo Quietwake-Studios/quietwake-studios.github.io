@@ -94,8 +94,24 @@ final class GameplayUITests: XCTestCase {
         let app = launch(["-startGame", "-seedKey", "ui-look", "-level", "gentle", "-words", "en", "-nearlyWon", "-won", "-forceLookUp"])
         let word = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'lookUp-'")).firstMatch
         XCTAssertTrue(word.waitForExistence(timeout: 10))
+        // The word as shown (capitalised, with accents), never the board's form ("TIDEPOOL"):
+        // the dictionary only knows the first.
+        XCTAssertTrue(word.identifier.dropFirst(7).contains(where: \.isLowercase), word.identifier)
         word.tap()
         // Apple's sheet: it has a Done button even when no dictionary is installed.
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5) || app.navigationBars.firstMatch.waitForExistence(timeout: 1))
+    }
+
+    /// The album of a theme: every found word offers its definition (with `-forceLookUp`; the
+    /// simulator has no dictionaries), as shown, with accents ("León marino").
+    func testLookUpFromTheAlbum() throws {
+        let app = launch(["-demo", "-albumTheme", "ocean", "-words", "es", "-forceLookUp", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"])
+        let words = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'lookUp-'"))
+        XCTAssertTrue(words.firstMatch.waitForExistence(timeout: 10))
+        let ids = words.allElementsBoundByIndex.map(\.identifier)
+        XCTAssertGreaterThan(ids.count, 3)
+        XCTAssertTrue(ids.allSatisfy { $0.dropFirst(7).contains(where: \.isLowercase) }, "\(ids)")
+        words.firstMatch.tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5) || app.navigationBars.firstMatch.waitForExistence(timeout: 1))
     }
 
@@ -254,6 +270,16 @@ final class GameplayUITests: XCTestCase {
         let play = app.buttons["homePlay"]
         XCTAssertTrue(play.waitForExistence(timeout: 10))
         XCTAssertEqual(play.label, "Play")
+        // Not done yet: "See calendar" beside Play, and Play as wide as the EN · ES pill,
+        // right under it (2026-12-04).
+        let calendar = app.buttons["homeCalendar"]
+        XCTAssertTrue(calendar.exists)
+        XCTAssertEqual(calendar.label, "See calendar")
+        XCTAssertLessThan(calendar.frame.maxX, play.frame.minX)
+        let english = app.buttons["words-en"], spanish = app.buttons["words-es"]
+        XCTAssertEqual(play.frame.minX, english.frame.minX - 3, accuracy: 2)
+        XCTAssertEqual(play.frame.maxX, spanish.frame.maxX + 3, accuracy: 2)
+        saveShot(app, "home-card-not-done")
         play.tap()
         XCTAssertTrue(app.staticTexts["score"].waitForExistence(timeout: 30))
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Daily'")).firstMatch.exists)
@@ -264,12 +290,83 @@ final class GameplayUITests: XCTestCase {
     /// Daily Challenge.
     func testSeeCalendarWhenTodayIsDone() throws {
         let app = launch(["-demo", "-completeToday", "-words", "en", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"])
-        let play = app.buttons["homePlay"]
-        XCTAssertTrue(play.waitForExistence(timeout: 10))
-        XCTAssertEqual(play.label, "See calendar")
-        play.tap()
+        let calendar = app.buttons["homeCalendar"]
+        XCTAssertTrue(calendar.waitForExistence(timeout: 10))
+        XCTAssertEqual(calendar.label, "See calendar")
+        // Done: only "See calendar", across the card.
+        XCTAssertFalse(app.buttons["homePlay"].exists)
+        XCTAssertGreaterThan(calendar.frame.width, app.buttons["words-en"].frame.width * 2.5)
+        saveShot(app, "home-card-done")
+        calendar.tap()
         XCTAssertTrue(app.buttons["Previous month"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["playToday"].exists)
+    }
+
+    /// 2026-12-04: Pause stops the clock and hides the board and the words; Resume brings
+    /// them back and the clock goes on from where it stopped.
+    func testPauseStopsTheClockAndHidesTheBoard() throws {
+        let app = launch(["-startGame", "-seedKey", "ui-pause", "-level", "medium", "-found", "4", "-words", "en",
+                          "-AppleLanguages", "(en)", "-AppleLocale", "en_US"])
+        let clock = app.staticTexts["clock"]
+        XCTAssertTrue(clock.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["cell-0"].exists)
+        app.buttons["pause"].tap()
+        let resume = app.buttons["resume"]
+        XCTAssertTrue(resume.waitForExistence(timeout: 3))
+        sleep(1)
+        saveShot(app, "game-paused")
+        // Nothing of the game is readable (nor reachable with VoiceOver) while paused.
+        XCTAssertFalse(app.descendants(matching: .any)["cell-0"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["wordList"].exists)
+        XCTAssertFalse(app.buttons["hint"].isEnabled)
+        let paused = app.staticTexts["pausedClock"].label
+        sleep(3)
+        XCTAssertEqual(app.staticTexts["pausedClock"].label, paused)
+        resume.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["cell-0"].waitForExistence(timeout: 3))
+        // Goes on from where it stopped: the 3 paused seconds don't count.
+        func seconds(_ label: String) -> Int {
+            let parts = label.split(separator: " ").last!.split(separator: ":").compactMap { Int($0) }
+            return parts[0] * 60 + parts[1]
+        }
+        XCTAssertLessThanOrEqual(seconds(clock.label) - seconds(paused), 2)
+        // Background pauses too; back in the app it's still covered.
+        XCUIDevice.shared.press(.home)
+        sleep(1)
+        // (Some simulators, like the iPhone Duo's, don't leave the app on Home.)
+        let wentAway = app.state != .runningForeground
+        app.activate()
+        if wentAway { XCTAssertTrue(app.buttons["resume"].waitForExistence(timeout: 5)) }
+    }
+
+    /// 2026-12-04: Hint sits in the top bar with Pause and "…" (no bottom bar) and costs
+    /// points; the word list keeps its header and count.
+    func testHintFromTheTopBar() throws {
+        let app = launch(["-startGame", "-seedKey", "ui-hint", "-level", "hard", "-theme", "ocean", "-found", "6", "-words", "en",
+                          "-AppleLanguages", "(en)", "-AppleLocale", "en_US"])
+        let score = app.staticTexts["score"]
+        XCTAssertTrue(score.waitForExistence(timeout: 10))
+        // In the navigation bar (on iPhone Duo, the side region beside the camera); never in
+        // a bottom toolbar.
+        let hint = app.buttons["hint"]
+        XCTAssertTrue(hint.exists)
+        XCTAssertTrue(app.buttons["pause"].exists)
+        XCTAssertTrue(app.buttons["menu"].exists)
+        XCTAssertLessThan(hint.frame.maxY, app.frame.height / 2)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '6 of ' AND label ENDSWITH ' found'")).firstMatch.exists)
+        // The plural with two numbers (letters, then the hint's cost) reads in full.
+        let caption = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+ letters · hint −30")).firstMatch
+        XCTAssertTrue(caption.exists, "hint caption")
+        print("Hint caption: \(caption.label)")
+        let words = app.descendants(matching: .any)["wordList"]
+        XCTAssertTrue(words.exists)
+        sleep(1)
+        saveShot(app, "game-top-bar")
+        let before = score.label
+        hint.tap()
+        let deadline = Date().addingTimeInterval(3)
+        while score.label == before, Date() < deadline { usleep(100_000) }
+        XCTAssertNotEqual(score.label, before)
     }
 
     /// 1.1: Today · Best · Streak (Best is any free-play level; "Best · Hard" is gone).

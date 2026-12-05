@@ -12,17 +12,38 @@ struct LookUpTerm: Identifiable, Hashable {
 /// so the action shows only where it has a definition.
 @MainActor
 enum SystemDictionary {
-    private static var cache: [String: Bool] = [:]
+    /// Terms the dictionary knows (kept for the session). A "no" is not kept for long: right
+    /// after launch, or while a dictionary is still downloading, the system can answer "no"
+    /// for every word, and a "no" cached for the whole session hid every book (2026-12-05).
+    private static var known: Set<String> = []
+    private static var unknownUntil: [String: Date] = [:]
+    /// How long a "no" is trusted before asking again (the word views retry after 2, 8 and 29 s).
+    static let negativeLifetime: TimeInterval = 1.5
+
+    /// The system call; replaced only by the app's unit tests.
+    static var lookup: (String) -> Bool = { UIReferenceLibraryViewController.dictionaryHasDefinition(forTerm: $0) }
+    static var now: () -> Date = { .now }
 
     static func hasDefinition(_ term: String) -> Bool {
         #if DEBUG
         // `-forceLookUp`: the simulator has no dictionaries; show the action anyway (UI tests).
         if ProcessInfo.processInfo.arguments.contains("-forceLookUp") { return true }
         #endif
-        if let known = cache[term] { return known }
-        let found = UIReferenceLibraryViewController.dictionaryHasDefinition(forTerm: term)
-        cache[term] = found
-        return found
+        if known.contains(term) { return true }
+        if let until = unknownUntil[term], until > now() { return false }
+        if lookup(term) {
+            known.insert(term)
+            unknownUntil[term] = nil
+            return true
+        }
+        unknownUntil[term] = now().addingTimeInterval(negativeLifetime)
+        return false
+    }
+
+    /// Forgets everything (tests).
+    static func reset() {
+        known = []
+        unknownUntil = [:]
     }
 }
 
@@ -67,7 +88,16 @@ struct LookUpWord: View {
             }
         }
         .font(.subheadline)
-        .task(id: text) { available = SystemDictionary.hasDefinition(text) }
+        .task(id: text) {
+            // Asked again a little later if the first answer is "no": the dictionary service
+            // can still be waking up when the summary or the album first appears.
+            available = SystemDictionary.hasDefinition(text)
+            for delay in [2.0, 6.0, 21.0] where !available {
+                try? await Task.sleep(for: .seconds(delay))
+                if Task.isCancelled { return }
+                available = SystemDictionary.hasDefinition(text)
+            }
+        }
     }
 }
 

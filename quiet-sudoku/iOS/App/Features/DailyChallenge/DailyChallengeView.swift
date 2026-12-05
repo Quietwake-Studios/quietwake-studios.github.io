@@ -172,7 +172,7 @@ private struct TodayCard: View {
             }
         }
         .padding(18)
-        .background(theme.primary, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background(theme.primaryFill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     private var heading: some View {

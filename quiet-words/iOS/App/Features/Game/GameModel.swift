@@ -27,6 +27,9 @@ final class GameModel {
     private(set) var revealed = 0
     /// The summary can come up (after the reveal).
     private(set) var showsSummary = false
+    /// Paused (1.1, 2026-12-04): the clock stops and the screen hides the board until Resume.
+    /// Going to background pauses too. Not saved: a saved game comes back with its time.
+    private(set) var isPaused = false
 
     /// Something that happened (achievements, album, saving).
     var onEvent: ((GameSession.Event) -> Void)?
@@ -52,7 +55,7 @@ final class GameModel {
 
     /// The finger moved: a new snapped stroke. A soft tick per letter it grows or shrinks.
     func drag(to stroke: Stroke) {
-        guard !session.isWon, stroke != self.stroke else { return }
+        guard !session.isWon, !isPaused, stroke != self.stroke else { return }
         let length = board.line(from: stroke.start, to: stroke.end)?.count ?? 1
         let previous = self.stroke.flatMap { board.line(from: $0.start, to: $0.end)?.count } ?? 0
         self.stroke = stroke
@@ -75,7 +78,7 @@ final class GameModel {
 
     /// First letter, then last. A second letter out of line becomes the new first.
     func tap(_ cell: Int) {
-        guard !session.isWon else { return }
+        guard !session.isWon, !isPaused else { return }
         guard let first = firstTap else {
             firstTap = cell
             return FeedbackService.shared.play(.letter)
@@ -100,7 +103,7 @@ final class GameModel {
     }
 
     func requestHint() {
-        guard let event = session.hint() else { return }
+        guard !isPaused, let event = session.hint() else { return }
         FeedbackService.shared.play(.hint)
         handle([event])
     }
@@ -117,7 +120,21 @@ final class GameModel {
     /// One second of play (the game screen ticks it while the app is active). Not saved on
     /// every tick: the next action, leaving the game or going to background saves it.
     func tick() {
+        guard !isPaused else { return }
         session.tick()
+    }
+
+    /// Pause (the toolbar item, or the app going to background). Saves the time so far.
+    func pause() {
+        guard !isPaused, !session.isWon, !isTutorial else { return }
+        stroke = nil
+        firstTap = nil
+        isPaused = true
+        onChange?()
+    }
+
+    func resume() {
+        isPaused = false
     }
 
     // MARK: Private

@@ -1,10 +1,16 @@
 /// The family's color themes, by role, as hex values (from the "Quiet Numbers · Diseño"
 /// canvas, page 6). `QuietUI` turns them into colors; `PaletteTests` checks text contrast.
 public enum Palette: String, CaseIterable, Codable, Sendable {
+    /// `sageCoral` is the slot of Slate & rose since 2026-12-04 (it replaced Sage & coral,
+    /// which looked too much like Sage & sand). The id stays, so a saved choice carries over.
     case tealCoral, sageSand, indigoPeach, sageCoral, highContrast
 
     public enum Role: String, CaseIterable, Sendable {
         case background, surface, surface2, ink, muted, primary, onPrimary, accent, ghost, separator
+        /// Solid fills under `onPrimary` (daily card, prominent buttons, icon tiles, selected
+        /// chips). The same as `primary` except in Slate & rose, whose deep slate fill is too
+        /// dark to be text on its dark background (2026-12-04).
+        case primaryFill
         /// Red suits on cards (Quiet Solitaire). The accent, except where it doesn't read as red.
         case suitRed
     }
@@ -15,7 +21,9 @@ public enum Palette: String, CaseIterable, Codable, Sendable {
     /// (light, dark) hex. Every palette has both modes (2026-11-08): the player picks the theme,
     /// and light or dark follows the system unless pinned in Settings › Appearance.
     public func hex(_ role: Role) -> (light: String, dark: String) {
-        Self.values[self]![role]!
+        let values = Self.values[self]!
+        if role == .primaryFill, values[role] == nil { return values[.primary]! }
+        return values[role]!
     }
 
     private static let values: [Palette: [Role: (String, String)]] = [
@@ -39,11 +47,15 @@ public enum Palette: String, CaseIterable, Codable, Sendable {
             .onPrimary: ("#FFFFFF", "#15133A"), .accent: ("#B4521F", "#FFAE82"), .ghost: ("#D3D1E4", "#302E44"),
             .separator: ("#E4E2F0", "#2A2840"), .suitRed: ("#B4452A", "#FFAE82"),
         ],
+        // Slate & rose (2026-12-04, chosen by the user): fills in deep slate #1C5466 in both
+        // modes (#2F4A53 with +30 saturation); charcoal #25282C is the dark background and the
+        // light ink. As text, icons and rings on dark the slate is too dark (1.8:1), so `primary`
+        // there is a tint of the same hue, #73C3DB. Rose accent.
         .sageCoral: [
-            .background: ("#F7F3EC", "#171A17"), .surface: ("#FFFFFF", "#202420"), .surface2: ("#EFEAE0", "#2B302B"),
-            .ink: ("#1E2420", "#EDF0EA"), .muted: ("#646A64", "#9CA49C"), .primary: ("#4D7157", "#8DBF9A"),
-            .onPrimary: ("#FFFFFF", "#13241A"), .accent: ("#B4503A", "#F0927A"), .ghost: ("#D9D4CA", "#353A35"),
-            .separator: ("#E8E2D6", "#2D322D"), .suitRed: ("#B4503A", "#F0927A"),
+            .background: ("#F1F4F5", "#25282C"), .surface: ("#FFFFFF", "#2D3136"), .surface2: ("#E1E8EB", "#353B40"),
+            .ink: ("#25282C", "#E8EDEF"), .muted: ("#5A646A", "#A3ADB2"), .primary: ("#1C5466", "#73C3DB"),
+            .primaryFill: ("#1C5466", "#1C5466"), .onPrimary: ("#FFFFFF", "#EAF2F4"), .accent: ("#A0455C", "#EBA3B5"),
+            .ghost: ("#C9D2D6", "#3C4247"), .separator: ("#DEE5E8", "#34393E"), .suitRed: ("#B3263E", "#F48C9E"),
         ],
         .highContrast: [
             .background: ("#FFFFFF", "#000000"), .surface: ("#FFFFFF", "#000000"), .surface2: ("#E6EEF9", "#14233A"),

@@ -342,7 +342,7 @@ struct WinSheet: View {
                                 .font(.subheadline)
                                 .foregroundStyle(theme.onPrimary)
                                 .frame(width: 36, height: 36)
-                                .background(theme.primary, in: Circle())
+                                .background(theme.primaryFill, in: Circle())
                                 .overlay { Circle().stroke(theme.surface, lineWidth: 2) }
                         }
                     }

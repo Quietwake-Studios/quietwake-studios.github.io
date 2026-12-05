@@ -27,6 +27,8 @@ Fuente: el sistema de diseño de la familia Quiet (link en `CLAUDE.md` de la ra�
 | Reseñas | `StoreReview(appStoreID:)` en el `AppModel` (política pura `ReviewPrompt` en QuietCore) y `RateAppRow(appName:review:)` en Ajustes |
 | Amigos | `FriendsTodayCard` (Reto diario), `FriendProfileView` (frente a frente, últimos 7 retos), `PlayerAvatar`; datos con `GameCenterService.dailyEntries`, `headToHead`, `friendsToday` |
 
+**Colores por rol (2026-12-04):** un relleno sólido con contenido `onPrimary` encima (tarjeta del reto, botón principal, mosaicos de ícono, chips o insignias seleccionadas, días completados del calendario, casillas reveladas) usa `theme.primaryFill`; texto, íconos, anillos, trazos, tintes con opacidad, `.tint(...)` del sistema e indicadores usan `theme.primary`. Son iguales salvo en Pizarra y rosa (`Palette.sageCoral`), donde en oscuro el relleno es el pizarra profundo `#1C5466` y `primary` un tinte claro `#73C3DB`. Texto en el color principal sobre un fondo `onPrimary` (Jugar en la tarjeta del reto, la pastilla EN · ES): `primaryFill`.
+
 Algo que no está en la tabla y se usará en dos apps: va a QuietUI (con su tarjeta en el sistema de diseño), no a la app.
 
 ## Pantallas que se repiten

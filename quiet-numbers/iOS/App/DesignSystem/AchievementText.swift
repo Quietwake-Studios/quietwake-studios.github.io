@@ -47,7 +47,7 @@ extension Achievement {
         case .sweeper: "Wave row clear"
         case .stageFive: "Outline tiles"
         case .centennial: "Gold icon"
-        case .nightOwl: "Sage & Coral theme"
+        case .nightOwl: "Slate & Rose theme"
         case .monotone: "Marimba sound"
         case .inTheRed: "Cheaper hints in classic"
         }

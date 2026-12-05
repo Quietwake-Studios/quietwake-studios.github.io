@@ -76,7 +76,7 @@ extension Palette: Reward {
         case .tealCoral: "Teal & coral"
         case .sageSand: "Sage & sand"
         case .indigoPeach: "Indigo & peach"
-        case .sageCoral: "Sage & coral"
+        case .sageCoral: "Slate & rose"
         case .highContrast: "High contrast"
         }
     }
@@ -173,7 +173,7 @@ extension Achievement {
         case .inPlainSight: "Ink marker"
         case .habit: "Indigo & peach theme"
         case .twoWeeks: "Rainbow marker"
-        case .consistency: "Sage & coral theme"
+        case .consistency: "Slate & rose theme"
         case .steadyHand: "Underline marker"
         case .bilingual: nil
         case .inTheRed: "Cheaper hints in free play"

@@ -167,36 +167,56 @@
     "%lld letters · hint −%lld": {
       "localizations": {
         "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%1$lld letter · hint −%2$lld"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%1$lld letters · hint −%2$lld"
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@ · hint −%2$lld"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg letter"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg letters"
+                    }
+                  }
                 }
               }
             }
           }
         },
         "es": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%1$lld letra · pista −%2$lld"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%1$lld letras · pista −%2$lld"
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@ · pista −%2$lld"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg letra"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg letras"
+                    }
+                  }
                 }
               }
             }
@@ -1734,6 +1754,16 @@
         }
       }
     },
+    "More words below": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay más palabras abajo"
+          }
+        }
+      }
+    },
     "Most advanced theme: %@": {
       "localizations": {
         "es": {
@@ -1920,6 +1950,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Palabras en español"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pausa"
           }
         }
       }
@@ -2154,6 +2204,16 @@
         }
       }
     },
+    "Resume": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reanudar"
+          }
+        }
+      }
+    },
     "Revealed · +%lld": {
       "localizations": {
         "es": {
@@ -2180,26 +2240,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Redonda"
-          }
-        }
-      }
-    },
-    "Sage & coral": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Salvia y coral"
-          }
-        }
-      }
-    },
-    "Sage & coral theme": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tema Salvia y coral"
           }
         }
       }
@@ -2320,6 +2360,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saltar"
+          }
+        }
+      }
+    },
+    "Slate & rose": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pizarra y rosa"
+          }
+        }
+      }
+    },
+    "Slate & rose theme": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema Pizarra y rosa"
           }
         }
       }

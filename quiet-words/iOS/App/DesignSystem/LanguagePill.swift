@@ -53,7 +53,7 @@ struct LanguagePill: View {
 
     private var track: Color { onPrimary ? theme.onPrimary.opacity(0.18) : theme.surface2 }
     private var fill: Color { onPrimary ? theme.onPrimary : theme.surface }
-    private var selectedText: Color { onPrimary ? theme.primary : theme.ink }
+    private var selectedText: Color { onPrimary ? theme.primaryFill : theme.ink }
     private var idleText: Color { onPrimary ? theme.onPrimary : theme.muted }
 
     private func label(_ option: WordLanguage) -> Text {

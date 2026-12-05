@@ -119,7 +119,7 @@ struct SummarySheet: View {
                     Image(systemName: achievement.systemImage)
                         .foregroundStyle(theme.onPrimary)
                         .frame(width: 40, height: 40)
-                        .background(theme.primary, in: Circle())
+                        .background(theme.primaryFill, in: Circle())
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Achievement").font(.caption.weight(.bold)).textCase(.uppercase).foregroundStyle(theme.muted)

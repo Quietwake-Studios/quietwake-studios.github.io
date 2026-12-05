@@ -2,9 +2,10 @@ import QuietUI
 import QuietWordsCore
 import SwiftUI
 
-/// The game screen. iPhone: board, hidden word, list below; Hint and Guess are system toolbar
-/// items (the bottom bar; on iPhone Duo, the side region). iPad (regular width): the list
-/// beside the board. Everything from the space available, never from the device.
+/// The game screen. iPhone: board, hidden word, list below; Hint, Pause and the menu are one
+/// group of system toolbar items at the top (on iPhone Duo, the side region), so the list gets
+/// the bottom of the screen. iPad (regular width): the list beside the board. Everything from
+/// the space available, never from the device.
 struct GameView: View {
     let model: GameModel
     let kind: GameKind
@@ -37,9 +38,13 @@ struct GameView: View {
     var body: some View {
         GeometryReader { proxy in
             Group {
+                // Paused (1.1, 2026-12-04): the board and the list are gone, not just covered,
+                // so nothing can be read, seen through the material or reached by VoiceOver.
+                if model.isPaused {
+                    Color.clear
                 // Side by side only when the space is wide (iPad landscape, iPhone Duo open);
                 // tall (iPad portrait) keeps the list under the board, as on iPhone (1.1).
-                if sizeClass == .regular, proxy.size.width > proxy.size.height * 0.9 {
+                } else if sizeClass == .regular, proxy.size.width > proxy.size.height * 0.9 {
                     wide(proxy.size)
                 } else {
                     compact(proxy.size)
@@ -47,21 +52,31 @@ struct GameView: View {
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
         }
+        .overlay {
+            if model.isPaused {
+                PausedView(context: AnyView(contextText), onResume: model.resume)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.quiet, value: model.isPaused)
         .background(theme.background)
         // The system bar (1.1): its back button and the menu as a toolbar item, which iPhone
         // Duo moves beside the camera.
         .navigationTitle(Text(verbatim: app.library.theme(session.themeID)?.localizedName ?? ""))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { menu }
-            // Hint is a system item with icon and title (1.1): the bottom bar on iPhone and
-            // iPad, the side region next to back and "…" on iPhone Duo. Guess lives with the
+            // One group at the top (2026-12-04): Hint, Pause and "…"; on iPhone Duo, the side
+            // region. No bottom bar, so the word list gets that space. Guess lives with the
             // hidden word (2026-11-30).
-            // At the trailing end of the bottom bar, near the thumb.
-            ToolbarItemGroup(placement: .bottomBar) {
-                Spacer()
+            ToolbarItemGroup(placement: .topBarTrailing) {
                 hintButton
+                pauseButton
+                menu
             }
+        }
+        // Leaving the app pauses: coming back shows the paused screen, not the board.
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { model.pause() }
         }
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
@@ -144,16 +159,17 @@ struct GameView: View {
                     }
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hiddenHeight = $0 }
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 6) {
-                        wordsHeader
-                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                VStack(alignment: .leading, spacing: 6) {
+                    // The header and "found/total" stay put; only the words scroll.
+                    wordsHeader
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        .padding(.horizontal, 4)
+                    ScrollView {
                         WordListView(session: session, font: small ? .footnote : .subheadline)
+                            .padding(.horizontal, 4)
                     }
-                    .padding(.horizontal, 4)
+                    .modifier(ScrollHint())
                 }
-                .scrollBounceBehavior(.basedOnSize)
-                .accessibilityIdentifier("wordList")
             }
             .padding(.horizontal, 20)
             .padding(.top, short ? 8 : 12)
@@ -173,6 +189,7 @@ struct GameView: View {
                 .accessibilityLabel(Text("Score \(session.score)"))
                 .accessibilityIdentifier("score")
             contextText
+                .accessibilityIdentifier("clock")
         }
         .frame(maxWidth: .infinity)
     }
@@ -189,15 +206,16 @@ struct GameView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     scoreText
                     contextText
+                        .accessibilityIdentifier("clock")
                 }
                 HiddenWordRow(session: session, size: 30) { guessing = true }
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 8) {
-                        wordsHeader
+                VStack(alignment: .leading, spacing: 8) {
+                    wordsHeader
+                    ScrollView {
                         WordListView(session: session, columns: 2)
                     }
+                    .modifier(ScrollHint())
                 }
-                .accessibilityIdentifier("wordList")
             }
             .frame(minWidth: Self.panelWidth, maxWidth: 440)
         }
@@ -211,6 +229,7 @@ struct GameView: View {
         VStack(spacing: 4) {
             scoreText
             contextText
+                .accessibilityIdentifier("clock")
         }
         .frame(maxWidth: .infinity)
     }
@@ -271,6 +290,21 @@ struct GameView: View {
         }
     }
 
+    /// Pause, or Resume while paused.
+    private var pauseButton: some View {
+        Button {
+            model.isPaused ? model.resume() : model.pause()
+        } label: {
+            if model.isPaused {
+                Label("Resume", systemImage: "play.fill")
+            } else {
+                Label("Pause", systemImage: "pause.fill")
+            }
+        }
+        .disabled(session.isWon)
+        .accessibilityIdentifier("pause")
+    }
+
     private var hintButton: some View {
         Button(action: model.requestHint) {
             // The system draws toolbar items as their icon (it keeps only the image, also when
@@ -278,13 +312,80 @@ struct GameView: View {
             Label { Text("Hint −\(session.scoring.hint)") } icon: { Image(systemName: "lightbulb") }
                 .labelStyle(.titleAndIcon)
         }
-        .disabled(session.isWon)
+        .disabled(session.isWon || model.isPaused)
         .accessibilityLabel(Text("Hint, costs \(session.scoring.hint) points"))
         .accessibilityIdentifier("hint")
     }
 }
 
 typealias CGFloat2 = CGSize
+
+/// Makes it plain the word list scrolls (2026-12-04): the system indicators flash when it
+/// appears, and the bottom edge fades while there are more words below (gone at the end).
+private struct ScrollHint: ViewModifier {
+    @State private var moreBelow = false
+
+    func body(content: Content) -> some View {
+        content
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.visible)
+            .scrollIndicatorsFlash(onAppear: true)
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.visibleRect.maxY < geometry.contentSize.height - 2
+            } action: { _, more in
+                withAnimation(.easeOut(duration: 0.2)) { moreBelow = more }
+            }
+            .mask {
+                VStack(spacing: 0) {
+                    Color.black
+                    LinearGradient(colors: [.black, .black.opacity(moreBelow ? 0 : 1)], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 32)
+                }
+            }
+            .accessibilityIdentifier("wordList")
+            .accessibilityValue(moreBelow ? Text("More words below") : Text(verbatim: ""))
+    }
+}
+
+/// The paused game: the board and list are gone under the material; one big Resume in the middle
+/// (Space or Escape on a keyboard).
+private struct PausedView: View {
+    let context: AnyView
+    let onResume: () -> Void
+
+    @Environment(\.quietTheme) private var theme
+
+    var body: some View {
+        ZStack {
+            Rectangle().fill(.regularMaterial)
+            VStack(spacing: 18) {
+                Text("Paused")
+                    .font(.system(.title2, design: .rounded, weight: .heavy))
+                    .foregroundStyle(theme.ink)
+                    .accessibilityAddTraits(.isHeader)
+                context
+                    .accessibilityIdentifier("pausedClock")
+                Button(action: onResume) {
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 40, weight: .bold))
+                        .frame(width: 96, height: 96)
+                }
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.circle)
+                .tint(theme.primaryFill)
+                .foregroundStyle(theme.onPrimary)
+                .keyboardShortcut(.space, modifiers: [])
+                .accessibilityLabel(Text("Resume"))
+                .accessibilityIdentifier("resume")
+                .padding(.top, 8)
+            }
+            .padding(24)
+        }
+        .background {
+            Button("Resume", action: onResume).keyboardShortcut(.escape, modifiers: []).hidden()
+        }
+    }
+}
 
 /// "Guess the hidden word": slots, the keyboard, 3 tries; a miss costs nothing.
 struct GuessSheet: View {

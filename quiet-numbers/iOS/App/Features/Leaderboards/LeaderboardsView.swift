@@ -176,7 +176,7 @@ private struct EntryRow: View {
     private var medal: (fill: Color, text: Color)? {
         switch entry.rank {
         case 1: return (theme.accent, theme.onAccent)
-        case 2: return (theme.primary, theme.onPrimary)
+        case 2: return (theme.primaryFill, theme.onPrimary)
         case 3: return (theme.muted, theme.background)
         default: return nil
         }

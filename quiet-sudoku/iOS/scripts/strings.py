@@ -148,7 +148,7 @@ ES = {
     "Reset Progress…": "Restablecer progreso…",
     "Reset all progress?": "¿Restablecer todo el progreso?",
     "Restart This Deal": "Reiniciar este reparto",
-    "Sage & Coral": "Salvia y coral",
+    "Slate & Rose": "Pizarra y rosa",
     "Sage & Sand": "Salvia y arena",
     "Score": "Puntaje",
     "Score %lld": "Puntaje %lld",
@@ -256,7 +256,7 @@ ES = {
     "Wave victory": "Victoria con ola",
     "Pen digits": "Números Pluma",
     "Soft highlight": "Resaltado suave",
-    "Sage & Coral board": "Tablero Salvia y coral",
+    "Slate & Rose board": "Tablero Pizarra y rosa",
     "Gold icon": "Ícono dorado",
     "Cheaper hints in classic": "Pistas más baratas en clásico",
 }

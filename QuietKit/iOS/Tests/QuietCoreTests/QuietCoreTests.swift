@@ -96,7 +96,9 @@ import Testing
         (.muted, [.background, .surface]),
         (.primary, [.background, .surface, .surface2]),
         (.accent, [.background, .surface]),
-        (.onPrimary, [.primary]),
+        // Text on the solid fills (2026-12-04: `primaryFill`, the same as `primary` except in
+        // Slate & rose, whose dark-mode `primary` is a light tint for text and rings).
+        (.onPrimary, [.primaryFill]),
         (.suitRed, [.surface]),
     ]
 
@@ -109,6 +111,17 @@ import Testing
                 #expect(Contrast.ratio(t.dark, b.dark) >= 4.5, "\(palette) dark: \(text) on \(background)")
             }
         }
+    }
+
+    /// `primaryFill` differs from `primary` only in Slate & rose (and only in dark), and its
+    /// exact values are the ones the user chose.
+    @Test func slateRoseFill() {
+        for palette in Palette.allCases where palette != .sageCoral {
+            #expect(palette.hex(.primaryFill) == palette.hex(.primary), "\(palette)")
+        }
+        #expect(Palette.sageCoral.hex(.primaryFill) == ("#1C5466", "#1C5466"))
+        #expect(Palette.sageCoral.hex(.primary) == ("#1C5466", "#73C3DB"))
+        #expect(Palette.sageCoral.hex(.background).dark == "#25282C")
     }
 
     /// Every palette has a real light and dark mode (2026-11-08).
