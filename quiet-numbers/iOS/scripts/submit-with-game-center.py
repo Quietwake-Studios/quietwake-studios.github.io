@@ -38,7 +38,8 @@ for kind, rel, typ in (("Leaderboards", "gameCenterLeaderboardVersion", "gameCen
                        ("Achievements", "gameCenterAchievementVersion", "gameCenterAchievementVersions")):
     for item in asc.get_all(f"/v1/gameCenterDetails/{detail}/gameCenter{kind}V2"):
         for v in asc.get_all(f"/v2/gameCenter{kind}/{item['id']}/versions"):
-            if v["attributes"]["state"] == "PREPARE_FOR_SUBMISSION":
+            # READY_FOR_REVIEW: items left over from a rejected or canceled submission.
+            if v["attributes"]["state"] in ("PREPARE_FOR_SUBMISSION", "READY_FOR_REVIEW"):
                 items.append((rel, typ, v["id"], item["attributes"]["vendorIdentifier"]))
 print(len(items), "ítems de Game Center:", [i[3] for i in items])
 
