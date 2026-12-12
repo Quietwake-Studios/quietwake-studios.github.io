@@ -91,7 +91,7 @@ final class GameplayUITests: XCTestCase {
 
     /// A word in the summary opens the system dictionary (forced on: the simulator has none).
     func testLookUpFromTheSummary() throws {
-        let app = launch(["-startGame", "-seedKey", "ui-look", "-level", "gentle", "-words", "en", "-nearlyWon", "-won", "-forceLookUp"])
+        let app = launch(["-startGame", "-seedKey", "ui-look", "-level", "gentle", "-words", "en", "-nearlyWon", "-won"])
         let word = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'lookUp-'")).firstMatch
         XCTAssertTrue(word.waitForExistence(timeout: 10))
         // The word as shown (capitalised, with accents), never the board's form ("TIDEPOOL"):
@@ -102,10 +102,9 @@ final class GameplayUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5) || app.navigationBars.firstMatch.waitForExistence(timeout: 1))
     }
 
-    /// The album of a theme: every found word offers its definition (with `-forceLookUp`; the
-    /// simulator has no dictionaries), as shown, with accents ("León marino").
+    /// The album of a theme: every found word offers its definition, as shown, with accents ("León marino").
     func testLookUpFromTheAlbum() throws {
-        let app = launch(["-demo", "-albumTheme", "ocean", "-words", "es", "-forceLookUp", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"])
+        let app = launch(["-demo", "-albumTheme", "ocean", "-words", "es", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"])
         let words = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'lookUp-'"))
         XCTAssertTrue(words.firstMatch.waitForExistence(timeout: 10))
         let ids = words.allElementsBoundByIndex.map(\.identifier)
